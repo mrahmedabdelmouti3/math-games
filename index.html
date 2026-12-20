@@ -1,0 +1,1965 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>تحدي الرياضيات - الصف السادس الابتدائي - الإصدار 1 | مستر أحمد أبوريا</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
+      overflow: hidden;
+      background-color: #16aef7;
+      color: #fff;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* خلفية البركة المائية المتحركة */
+    .pond-bg {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 30%, rgba(255,255,255,0.22) 0%, transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(255,255,255,0.18) 0%, transparent 45%),
+        linear-gradient(180deg, #16aef7 0%, #24bfff 45%, #0e95dc 100%);
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .water-caustics {
+      position: absolute;
+      inset: -50%;
+      background-image:
+        radial-gradient(ellipse at 30% 40%, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 55%),
+        radial-gradient(ellipse at 70% 60%, rgba(173,240,255,0.25) 0%, rgba(255,255,255,0) 50%);
+      background-size: 320px 260px;
+      animation: driftWater 18s linear infinite;
+      opacity: 0.72;
+      pointer-events: none;
+    }
+
+    .water-ripples-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.42;
+      pointer-events: none;
+      animation: rippleFloat 14s ease-in-out infinite alternate;
+    }
+
+    @keyframes driftWater {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(40px, 60px) scale(1.06); }
+      100% { transform: translate(0, 0) scale(1); }
+    }
+
+    @keyframes rippleFloat {
+      0% { transform: translateY(0px) scale(1); }
+      100% { transform: translateY(22px) scale(1.04); }
+    }
+
+    /* كانفاس الاحتفال بالقصاصات */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 70;
+    }
+
+    /* شريط المعلومات العلوي */
+    .hud-top {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      min-height: 62px;
+      background: linear-gradient(180deg, #6ba106 0%, #568504 100%);
+      border-bottom: 4px solid #3f6402;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      gap: 8px;
+      z-index: 40;
+    }
+
+    .hud-pill {
+      background: rgba(255, 255, 255, 0.16);
+      border: 2px solid rgba(255, 255, 255, 0.32);
+      border-radius: 12px;
+      padding: 3px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 68px;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.12);
+    }
+
+    .hud-pill-label {
+      font-size: 10px;
+      font-weight: 800;
+      color: #e9ffbe;
+      line-height: 1.1;
+      margin-bottom: 1px;
+    }
+
+    .hud-pill-value {
+      font-size: 15px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.1;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .hud-center {
+      text-align: center;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .hud-title {
+      margin: 0;
+      font-size: clamp(0.88rem, 2.2vw, 1.2rem);
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.28);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-student-bar {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #f4ffda;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* بطاقة السؤال العائمة */
+    .question-card {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(94%, 840px);
+      background: #ffffff;
+      color: #1f2937;
+      border-radius: 16px;
+      padding: 18px 20px 15px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22), 0 3px 0 #d1d5db;
+      border: 2px solid #e5e7eb;
+      z-index: 35;
+      text-align: center;
+    }
+
+    .question-badge {
+      position: absolute;
+      top: -12px;
+      right: 16px;
+      background: #143305;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 12px;
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+      border: 2px solid #76b808;
+    }
+
+    .question-text {
+      font-size: clamp(1.02rem, 2.5vw, 1.48rem);
+      font-weight: 800;
+      line-height: 1.55;
+      color: #111827;
+    }
+
+    /* منطقة اللعب والبركة */
+    .game-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      overflow: hidden;
+    }
+
+    .lily-pad {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease, opacity 0.3s ease;
+      transform-origin: center center;
+    }
+
+    .lily-pad:not(.decorative):not(.disabled):hover {
+      transform: translate(-50%, -50%) scale(1.07);
+      filter: drop-shadow(0 0 14px rgba(190, 255, 70, 0.85));
+    }
+
+    .lily-pad:not(.decorative):not(.disabled):active {
+      transform: translate(-50%, -50%) scale(0.95);
+    }
+
+    .lily-pad.decorative {
+      pointer-events: none;
+      opacity: 0.92;
+    }
+
+    .lily-pad.correct-glow {
+      filter: drop-shadow(0 0 22px #84ff00) drop-shadow(0 0 10px #ffffff) !important;
+      transform: translate(-50%, -50%) scale(1.09) !important;
+    }
+
+    .lily-pad.wrong-sink {
+      animation: sinkShake 0.65s ease forwards;
+      filter: drop-shadow(0 0 18px #ff2a2a) !important;
+    }
+
+    @keyframes sinkShake {
+      0%   { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      15%  { transform: translate(calc(-50% - 8px), -50%) rotate(-5deg); }
+      30%  { transform: translate(calc(-50% + 8px), -50%) rotate(5deg); }
+      45%  { transform: translate(calc(-50% - 5px), -45%) rotate(-3deg); }
+      70%  { transform: translate(-50%, -35%) scale(0.86); opacity: 0.65; }
+      100% { transform: translate(-50%, -25%) scale(0.75); opacity: 0.25; }
+    }
+
+    .lily-pad.float-idle {
+      animation: padFloat 4.2s ease-in-out infinite alternate;
+    }
+
+    @keyframes padFloat {
+      0% { transform: translate(-50%, -50%) translateY(0px) rotate(0deg); }
+      100% { transform: translate(-50%, -50%) translateY(-6px) rotate(1.5deg); }
+    }
+
+    .pad-badge {
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #88d608 0%, #5da304 100%);
+      border: 2.5px solid #e9ffbe;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+      z-index: 4;
+    }
+
+    .pad-text {
+      position: relative;
+      z-index: 3;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: clamp(0.95rem, 2.2vw, 1.32rem);
+      text-align: center;
+      line-height: 1.25;
+      padding: 0 10px;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.9);
+      max-width: 88%;
+      word-wrap: break-word;
+    }
+
+    /* الضفدع SVG */
+    #frog-container {
+      position: absolute;
+      width: 106px;
+      height: 106px;
+      transform: translate(-50%, -50%);
+      z-index: 25;
+      pointer-events: none;
+      transition: left 0.48s cubic-bezier(0.25, 0.8, 0.25, 1), top 0.48s cubic-bezier(0.25, 0.8, 0.25, 1);
+      filter: drop-shadow(0 8px 10px rgba(0,0,0,0.35));
+    }
+
+    #frog-container.jumping #frog-svg {
+      animation: frogArc 0.48s ease-out;
+    }
+
+    #frog-container.falling #frog-svg {
+      animation: frogFall 0.65s ease-in forwards;
+    }
+
+    @keyframes frogArc {
+      0%   { transform: scale(1) translateY(0); }
+      45%  { transform: scale(1.38) translateY(-28px); }
+      85%  { transform: scale(0.96) translateY(4px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+
+    @keyframes frogFall {
+      0%   { transform: scale(1) rotate(0deg); opacity: 1; }
+      35%  { transform: scale(1.1) rotate(-18deg); opacity: 1; }
+      100% { transform: scale(0.2) rotate(320deg); opacity: 0; }
+    }
+
+    .splash-ring {
+      position: absolute;
+      border: 4px solid rgba(255, 255, 255, 0.9);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 22;
+      animation: expandSplash 0.65s ease-out forwards;
+    }
+
+    @keyframes expandSplash {
+      0% { width: 24px; height: 24px; opacity: 1; border-width: 5px; }
+      100% { width: 170px; height: 170px; opacity: 0; border-width: 1px; }
+    }
+
+    .sparkle {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 30;
+      animation: burstParticle 0.7s ease-out forwards;
+    }
+
+    @keyframes burstParticle {
+      0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0); opacity: 0; }
+    }
+
+    .heart-lost {
+      animation: heartBreak 0.5s ease;
+    }
+
+    @keyframes heartBreak {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.45) rotate(-15deg); }
+      60% { transform: scale(0.7) rotate(15deg); }
+    }
+
+    /* الشريط السفلي مع العلامة التجارية */
+    .hud-bottom {
+      position: fixed;
+      bottom: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 40;
+      pointer-events: none;
+    }
+
+    .brand-footer-pill {
+      pointer-events: auto;
+      background: rgba(20, 51, 5, 0.9);
+      border: 2px solid #88d608;
+      color: #f4ffda;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: clamp(0.72rem, 1.8vw, 0.9rem);
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.28);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .brand-footer-pill a {
+      color: #c6ff00;
+      text-decoration: none;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .timer-group {
+      display: flex;
+      align-items: center;
+      pointer-events: auto;
+    }
+
+    .timer-circle {
+      position: relative;
+      width: 66px;
+      height: 66px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 5px 14px rgba(0,0,0,0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      border: 3px solid #6ba106;
+    }
+
+    .timer-circle svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .timer-number {
+      font-size: 22px;
+      font-weight: 900;
+      color: #243b05;
+      z-index: 2;
+    }
+
+    .total-time-pill {
+      background: #eff7e1;
+      color: #1f3305;
+      font-weight: 900;
+      font-size: 14px;
+      padding: 6px 14px 6px 24px;
+      margin-left: -18px;
+      border-radius: 999px;
+      border: 3px solid #6ba106;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      direction: ltr;
+    }
+
+    .controls-group {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .ctrl-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: #eff7e1;
+      border: 3px solid #6ba106;
+      color: #2c4a04;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.22);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .ctrl-btn:hover { background: #ffffff; transform: translateY(-2px); }
+    .ctrl-btn:active { transform: scale(0.92); }
+
+    /* شاشات البداية والنهاية */
+    .overlay-screen {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 60, 102, 0.78);
+      backdrop-filter: blur(7px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 60;
+    }
+
+    .hidden { display: none !important; }
+
+    .modal-card {
+      background: #ffffff;
+      color: #1f2937;
+      border-radius: 26px;
+      padding: 24px 20px;
+      width: min(96%, 540px);
+      max-height: 94vh;
+      overflow-y: auto;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.38), 0 6px 0 #5a8c04;
+      border: 4px solid #76b808;
+      animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .modal-card.trophy-modal {
+      border-color: #eab308;
+      box-shadow: 0 20px 55px rgba(0,0,0,0.42), 0 6px 0 #ca8a04;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.84); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-title {
+      margin: 4px 0 4px;
+      font-size: clamp(1.28rem, 3.2vw, 1.78rem);
+      font-weight: 900;
+      color: #365314;
+    }
+
+    .version-chip {
+      display: inline-block;
+      background: #fef9c3;
+      color: #854d0e;
+      border: 2px solid #facc15;
+      font-size: 0.85rem;
+      font-weight: 900;
+      padding: 2px 14px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .brand-banner {
+      background: linear-gradient(90deg, #eff7e1, #e1f5be, #eff7e1);
+      border: 2px solid #88d608;
+      border-radius: 14px;
+      padding: 8px 14px;
+      margin-bottom: 16px;
+      color: #243b05;
+      font-weight: 900;
+      font-size: 0.94rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .input-group {
+      margin-bottom: 14px;
+      text-align: right;
+    }
+
+    .input-label {
+      display: block;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+
+    .student-input {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      font-family: inherit;
+      color: #111827;
+      background: #f9fafb;
+      border: 3px solid #cbd5e1;
+      border-radius: 14px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .student-input:focus {
+      border-color: #6ba106;
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(107, 161, 6, 0.2);
+    }
+
+    .input-error {
+      color: #dc2626;
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-top: 6px;
+      text-align: right;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .info-box {
+      background: #f0fdf4;
+      border: 2px solid #bbf7d0;
+      border-radius: 14px;
+      padding: 8px 6px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #14532d;
+    }
+
+    .info-box.sky { background: #f0f9ff; border-color: #bae6fd; color: #0c4a6e; }
+    .info-box.amber { background: #fffbeb; border-color: #fde68a; color: #78350f; }
+
+    /* بطاقة الكأس الذهبي وشهادة التميز */
+    .certificate-box {
+      position: relative;
+      background: linear-gradient(145deg, #fffdf0 0%, #fef3c7 48%, #fde68a 100%);
+      border: 4px solid #d97706;
+      border-radius: 22px;
+      padding: 18px 16px 16px;
+      margin-bottom: 14px;
+      box-shadow: inset 0 0 0 3px #fef9c3, 0 8px 20px rgba(180, 83, 9, 0.22);
+    }
+
+    .trophy-svg-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 6px;
+      filter: drop-shadow(0 6px 10px rgba(180, 83, 9, 0.35));
+      animation: trophyFloat 2.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes trophyFloat {
+      0% { transform: translateY(0px) scale(1); }
+      100% { transform: translateY(-5px) scale(1.03); }
+    }
+
+    .cert-heading {
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: #92400e;
+      margin-bottom: 4px;
+    }
+
+    .cert-student-name {
+      font-size: clamp(1.35rem, 3.8vw, 1.9rem);
+      font-weight: 900;
+      color: #78350f;
+      margin: 4px 0;
+      text-shadow: 0 1px 0 #ffffff;
+    }
+
+    .cert-score-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin: 8px 0;
+      flex-wrap: wrap;
+    }
+
+    .cert-percent-badge {
+      background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+      color: #ffffff;
+      font-size: 1.45rem;
+      font-weight: 900;
+      padding: 4px 18px;
+      border-radius: 999px;
+      border: 2.5px solid #fef3c7;
+      box-shadow: 0 3px 8px rgba(120, 53, 15, 0.3);
+      direction: ltr;
+    }
+
+    .cert-raw-badge {
+      background: #ffffff;
+      color: #78350f;
+      font-size: 1.05rem;
+      font-weight: 900;
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 2px solid #f59e0b;
+      direction: ltr;
+    }
+
+    .cert-greeting {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1.5px dashed #d97706;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #78350f;
+      line-height: 1.5;
+      margin: 8px 0 6px;
+    }
+
+    .cert-meta {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #92400e;
+    }
+
+    .sheet-status {
+      font-size: 0.84rem;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      background: #f0f9ff;
+      color: #0369a1;
+      border: 1.5px solid #bae6fd;
+    }
+
+    .sheet-status.ok {
+      background: #f0fdf4;
+      color: #15803d;
+      border-color: #bbf7d0;
+    }
+
+    .sheet-status.warn {
+      background: #fffbeb;
+      color: #b45309;
+      border-color: #fde68a;
+    }
+
+    .retry-send-btn {
+      margin-top: 6px;
+      background: #0284c7;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 2px solid #bae6fd;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .retry-send-btn:hover { background: #0369a1; }
+    .retry-send-btn:active { transform: scale(0.95); }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #88d608 0%, #5da304 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.08rem;
+      font-weight: 900;
+      padding: 11px 22px;
+      border-radius: 999px;
+      border: 3px solid #e9ffbe;
+      box-shadow: 0 5px 0 #3f7002, 0 8px 16px rgba(0,0,0,0.2);
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .btn-primary:hover { transform: translateY(-2px); }
+    .btn-primary:active { transform: translateY(3px); box-shadow: 0 2px 0 #3f7002; }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #facc15 0%, #d97706 100%);
+      color: #451a03;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 900;
+      padding: 11px 22px;
+      border-radius: 999px;
+      border: 3px solid #fef9c3;
+      box-shadow: 0 5px 0 #92400e, 0 8px 16px rgba(0,0,0,0.2);
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      width: 100%;
+      margin-bottom: 10px;
+    }
+
+    .btn-gold:hover { transform: translateY(-2px); }
+    .btn-gold:active { transform: translateY(3px); box-shadow: 0 2px 0 #92400e; }
+
+    .btn-secondary {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.02rem;
+      font-weight: 900;
+      padding: 11px 20px;
+      border-radius: 999px;
+      border: 3px solid #e0f2fe;
+      box-shadow: 0 5px 0 #075985, 0 8px 16px rgba(0,0,0,0.18);
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .btn-secondary:hover { transform: translateY(-2px); }
+    .btn-secondary:active { transform: translateY(3px); box-shadow: 0 2px 0 #075985; }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .mistakes-toggle {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 800;
+      background: #fef2f2;
+      border: 2px solid #fecaca;
+      color: #b91c1c;
+      border-radius: 12px;
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .mistakes-list {
+      margin-top: 8px;
+      max-height: 160px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: right;
+    }
+
+    .mistake-item {
+      background: #f9fafb;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+    }
+
+    .ltr-math {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    }
+
+    @media (max-width: 680px) {
+      .hud-top { padding: 4px 8px; gap: 5px; }
+      .hud-pill { min-width: 56px; padding: 2px 6px; }
+      .hud-pill-value { font-size: 13px; }
+      .question-card { top: 72px; padding: 14px 12px 12px; }
+      .pad-badge { width: 28px; height: 28px; font-size: 14px; top: -8px; }
+      #frog-container { width: 82px; height: 82px; }
+      .timer-circle { width: 56px; height: 56px; }
+      .timer-number { font-size: 19px; }
+      .total-time-pill { font-size: 13px; padding: 4px 10px 4px 20px; }
+      .ctrl-btn { width: 40px; height: 40px; }
+      .hud-bottom {
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .brand-footer-pill {
+        order: 3;
+        width: 100%;
+        margin-top: 4px;
+        padding: 4px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- كانفاس قصاصات الاحتفال -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- خلفية البركة المائية المتحركة -->
+  <div class="pond-bg">
+    <div class="water-caustics"></div>
+    <svg class="water-ripples-svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+      <g fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.55">
+        <path d="M50,150 Q180,90 300,160 T580,140 T890,170 T1180,130" />
+        <path d="M-20,340 Q140,280 280,350 T620,320 T940,360 T1240,310" />
+        <path d="M40,540 Q210,480 390,560 T730,520 T1060,570 T1260,510" />
+        <path d="M100,720 Q280,660 470,730 T830,690 T1150,740" />
+        <ellipse cx="220" cy="240" rx="58" ry="26" />
+        <ellipse cx="940" cy="460" rx="70" ry="30" />
+        <ellipse cx="640" cy="610" rx="52" ry="22" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- شريط المعلومات العلوي -->
+  <header class="hud-top">
+    <div class="hud-pill">
+      <span class="hud-pill-label">النقاط</span>
+      <span class="hud-pill-value">
+        <span style="display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;border:2px solid #fff;font-size:11px;">★</span>
+        <span id="score-display">0</span>
+      </span>
+    </div>
+
+    <div class="hud-center">
+      <h1 class="hud-title">تحدي الرياضيات - الصف السادس الابتدائي (الإصدار 1)</h1>
+      <div class="hud-student-bar">
+        الطالب: <span id="student-name-display">—</span> | مستر أحمد أبوريا - <span dir="ltr">01064709905</span>
+      </div>
+    </div>
+
+    <div class="hud-pill">
+      <span class="hud-pill-label">الأرواح</span>
+      <span class="hud-pill-value">
+        <svg id="heart-icon" width="19" height="19" viewBox="0 0 24 24" fill="#ffebee" stroke="#ffffff" stroke-width="2">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+        <span id="lives-display">5</span>
+      </span>
+    </div>
+  </header>
+
+  <!-- بطاقة السؤال العائمة -->
+  <section id="question-card" class="question-card hidden">
+    <div class="question-badge" id="question-counter">السؤال: 1 / 10</div>
+    <div class="question-text" id="question-text">...</div>
+  </section>
+
+  <!-- مساحة البركة وأوراق الشجر والضفدع -->
+  <main id="game-stage" class="game-stage">
+    <div id="lily-layer"></div>
+
+    <!-- الضفدع اللطيف بحقيبة الظهر -->
+    <div id="frog-container" style="left: 50%; top: 76%;">
+      <svg id="frog-svg" viewBox="0 0 120 120" width="100%" height="100%">
+        <path d="M22,68 C8,65 5,82 14,90 C18,94 26,86 28,78 Z" fill="#5ca80c" stroke="#224400" stroke-width="3"/>
+        <path d="M98,68 C112,65 115,82 106,90 C102,94 94,86 92,78 Z" fill="#5ca80c" stroke="#224400" stroke-width="3"/>
+        <path d="M10,72 L4,65 M12,78 L3,78 M16,86 L10,94" stroke="#5ca80c" stroke-width="5" stroke-linecap="round"/>
+        <path d="M110,72 L116,65 M108,78 L117,78 M104,86 L110,94" stroke="#5ca80c" stroke-width="5" stroke-linecap="round"/>
+        <path d="M32,48 C22,42 18,32 24,26" fill="none" stroke="#62b40e" stroke-width="9" stroke-linecap="round"/>
+        <path d="M88,48 C98,42 102,32 96,26" fill="none" stroke="#62b40e" stroke-width="9" stroke-linecap="round"/>
+        <circle cx="24" cy="24" r="4" fill="#62b40e" stroke="#224400" stroke-width="2"/>
+        <circle cx="17" cy="28" r="3.5" fill="#62b40e" stroke="#224400" stroke-width="2"/>
+        <circle cx="31" cy="22" r="3.5" fill="#62b40e" stroke="#224400" stroke-width="2"/>
+        <circle cx="96" cy="24" r="4" fill="#62b40e" stroke="#224400" stroke-width="2"/>
+        <circle cx="103" cy="28" r="3.5" fill="#62b40e" stroke="#224400" stroke-width="2"/>
+        <circle cx="89" cy="22" r="3.5" fill="#62b40e" stroke="#224400" stroke-width="2"/>
+        <ellipse cx="60" cy="66" rx="33" ry="36" fill="#71c712" stroke="#224400" stroke-width="3.5"/>
+        <ellipse cx="60" cy="70" rx="22" ry="26" fill="#9de33c" opacity="0.55"/>
+        <rect x="38" y="54" width="44" height="36" rx="11" fill="#8e24aa" stroke="#3c0950" stroke-width="3"/>
+        <path d="M40,58 Q60,44 80,58" fill="#ab47bc" stroke="#3c0950" stroke-width="2.5"/>
+        <path d="M44,54 L36,44 M76,54 L84,44" stroke="#5c1370" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="60" cy="73" r="9.5" fill="#82d40b" stroke="#ffffff" stroke-width="2"/>
+        <text x="60" y="77" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="900" font-family="Arial">e</text>
+        <ellipse cx="60" cy="34" rx="25" ry="17" fill="#71c712" stroke="#224400" stroke-width="3.5"/>
+        <circle cx="44" cy="26" r="9" fill="#ffffff" stroke="#224400" stroke-width="2.5"/>
+        <circle cx="76" cy="26" r="9" fill="#ffffff" stroke="#224400" stroke-width="2.5"/>
+        <circle cx="44" cy="24" r="4.5" fill="#111827"/>
+        <circle cx="76" cy="24" r="4.5" fill="#111827"/>
+        <circle cx="45.5" cy="22.5" r="1.5" fill="#ffffff"/>
+        <circle cx="77.5" cy="22.5" r="1.5" fill="#ffffff"/>
+      </svg>
+    </div>
+  </main>
+
+  <!-- شريط التحكم السفلي مع اسم المعلم والهاتف -->
+  <footer class="hud-bottom">
+    <div class="controls-group">
+      <button id="fullscreen-btn" class="ctrl-btn" title="ملء الشاشة" aria-label="ملء الشاشة">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+        </svg>
+      </button>
+      <button id="sound-btn" class="ctrl-btn" title="الصوت" aria-label="تشغيل أو كتم الصوت">
+        <svg id="sound-on-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg id="sound-off-icon" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="brand-footer-pill">
+      مستر أحمد أبوريا | <a href="tel:01064709905">01064709905</a> | الصف السادس - الإصدار 1
+    </div>
+
+    <div class="timer-group" dir="ltr">
+      <div class="timer-circle">
+        <svg viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="44" fill="none" stroke="#e5e7eb" stroke-width="8"></circle>
+          <circle id="timer-ring" cx="50" cy="50" r="44" fill="none" stroke="#6ba106" stroke-width="8"
+                  stroke-dasharray="276.46" stroke-dashoffset="0" stroke-linecap="round"></circle>
+        </svg>
+        <span class="timer-number" id="question-timer">60</span>
+      </div>
+      <div class="total-time-pill" id="total-timer">00:00</div>
+    </div>
+  </footer>
+
+  <!-- شاشة البداية -->
+  <div id="start-screen" class="overlay-screen">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:center;margin-bottom:4px;">
+        <svg viewBox="0 0 120 120" width="84" height="84">
+          <ellipse cx="60" cy="70" rx="34" ry="34" fill="#71c712" stroke="#224400" stroke-width="3.5"/>
+          <rect x="38" y="56" width="44" height="34" rx="10" fill="#8e24aa" stroke="#3c0950" stroke-width="3"/>
+          <circle cx="60" cy="73" r="9" fill="#82d40b" stroke="#fff" stroke-width="2"/>
+          <text x="60" y="77" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">e</text>
+          <ellipse cx="60" cy="36" rx="25" ry="17" fill="#71c712" stroke="#224400" stroke-width="3.5"/>
+          <circle cx="44" cy="28" r="9" fill="#fff" stroke="#224400" stroke-width="2.5"/>
+          <circle cx="76" cy="28" r="9" fill="#fff" stroke="#224400" stroke-width="2.5"/>
+          <circle cx="44" cy="26" r="4.5" fill="#111827"/>
+          <circle cx="76" cy="26" r="4.5" fill="#111827"/>
+          <path d="M48,43 Q60,50 72,43" fill="none" stroke="#224400" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <h2 class="modal-title">تحدي الرياضيات - الصف السادس الابتدائي</h2>
+      <div class="version-chip">الإصدار 1</div>
+
+      <div class="brand-banner">
+        <span>👨‍🏫 مستر أحمد أبوريا</span>
+        <span>|</span>
+        <span dir="ltr">📞 01064709905</span>
+      </div>
+
+      <div class="input-group">
+        <label class="input-label" for="student-name-input">اسم الطالب:</label>
+        <input type="text" id="student-name-input" class="student-input" placeholder="اكتب اسمك هنا يا بطل..." maxlength="40" autocomplete="off" />
+        <div id="name-error" class="input-error hidden">من فضلك اكتب اسم الطالب أولاً لبدء التحدي!</div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <div style="font-size:1.25rem;margin-bottom:2px;">❤️</div>
+          <div>5 محاولات</div>
+        </div>
+        <div class="info-box sky">
+          <div style="font-size:1.25rem;margin-bottom:2px;">❓</div>
+          <div>10 أسئلة</div>
+        </div>
+        <div class="info-box amber">
+          <div style="font-size:1.25rem;margin-bottom:2px;">⏱️</div>
+          <div>60 ثانية للسؤال</div>
+        </div>
+      </div>
+
+      <button id="start-btn" class="btn-primary" style="width:100%;font-size:1.22rem;padding:13px;">ابدأ التحدي 🚀</button>
+    </div>
+  </div>
+
+  <!-- شاشة كأس الفوز الذهبي وشهادة التميز النهائية -->
+  <div id="end-screen" class="overlay-screen hidden">
+    <div class="modal-card trophy-modal">
+
+      <div class="certificate-box">
+        <div class="cert-heading">🏆 شهادة تفوق وتميز 🏆</div>
+
+        <div class="trophy-svg-wrap">
+          <svg viewBox="0 0 180 155" width="128" height="110">
+            <defs>
+              <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fef08a" />
+                <stop offset="35%" stop-color="#f59e0b" />
+                <stop offset="70%" stop-color="#d97706" />
+                <stop offset="100%" stop-color="#fde047" />
+              </linearGradient>
+              <linearGradient id="shineGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.7" />
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <!-- المقابض -->
+            <path d="M52,34 C22,30 22,78 58,82" fill="none" stroke="url(#goldGrad)" stroke-width="11" stroke-linecap="round"/>
+            <path d="M128,34 C158,30 158,78 122,82" fill="none" stroke="url(#goldGrad)" stroke-width="11" stroke-linecap="round"/>
+            <!-- جسم الكأس -->
+            <path d="M46,20 L134,20 L126,76 C122,98 106,108 90,108 C74,108 58,98 54,76 Z" fill="url(#goldGrad)" stroke="#92400e" stroke-width="3"/>
+            <path d="M58,28 L80,28 L76,78 C74,90 70,96 64,92 Z" fill="url(#shineGrad)"/>
+            <!-- النجمة داخل الكأس -->
+            <polygon points="90,38 96,52 111,53 99,63 103,78 90,70 77,78 81,63 69,53 84,52" fill="#ffffff" opacity="0.92"/>
+            <!-- الساق والقاعدة -->
+            <rect x="78" y="106" width="24" height="16" fill="url(#goldGrad)" stroke="#92400e" stroke-width="2.5"/>
+            <rect x="60" y="120" width="60" height="12" rx="4" fill="#92400e"/>
+            <rect x="48" y="132" width="84" height="16" rx="5" fill="#78350f" stroke="#f59e0b" stroke-width="2"/>
+          </svg>
+        </div>
+
+        <div id="cert-student-name" class="cert-student-name">اسم الطالب</div>
+
+        <div class="cert-score-row">
+          <span id="cert-percent" class="cert-percent-badge">100%</span>
+          <span id="cert-raw-score" class="cert-raw-badge">10 / 10</span>
+        </div>
+
+        <div class="cert-meta">الصف السادس الابتدائي - الإصدار 1</div>
+        <div class="cert-meta" style="margin-top:2px;">الوقت المستغرق: <span id="cert-time" dir="ltr">00:00</span></div>
+
+        <div id="cert-greeting" class="cert-greeting">
+          فخور بك يا بطل! أداء رائع ومتميز — مستر أحمد أبوريا
+        </div>
+
+        <div class="cert-meta" dir="ltr">📞 01064709905</div>
+      </div>
+
+      <!-- حالة الحفظ في جوجل شيت -->
+      <div id="sheet-status-wrap" style="margin-bottom:12px;">
+        <div id="sheet-status" class="sheet-status" style="margin-bottom:8px;">جاري تسجيل النتيجة في كشف مستر أحمد...</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a id="manual-sync-btn" href="#" target="_blank" rel="noopener" class="btn-secondary" style="flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;min-width:180px;">📥 تسجيل نتيجتي في الكشف</a>
+          <button id="copy-sync-btn" type="button" class="retry-send-btn" style="margin-top:0;padding:10px 14px;border-radius:999px;font-size:0.9rem;">📋 نسخ رابط التسجيل</button>
+        </div>
+      </div>
+
+      <!-- زر حفظ الشهادة كصورة -->
+      <button id="download-cert-btn" type="button" class="btn-gold">📥 حفظ الشهادة كصورة (PNG)</button>
+
+      <!-- أزرار التحكم -->
+      <div class="actions-row">
+        <button id="restart-btn" type="button" class="btn-primary">إعادة اللعب 🔄</button>
+        <button id="new-student-btn" type="button" class="btn-secondary">طالب جديد 👤</button>
+      </div>
+
+      <!-- مراجعة الأخطاء إن وجدت -->
+      <div id="mistakes-wrapper" class="hidden" style="margin-bottom:12px;">
+        <button id="toggle-mistakes-btn" type="button" class="mistakes-toggle">
+          <span>مراجعة الأسئلة التي أخطأت فيها</span>
+          <span id="mistakes-arrow">▼</span>
+        </button>
+        <div id="mistakes-list" class="mistakes-list hidden"></div>
+      </div>
+
+      <div class="brand-banner" style="margin-bottom:0;font-size:0.86rem;">
+        إعداد وتقديم: مستر أحمد أبوريا | <span dir="ltr">01064709905</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =====================================================
+    // رابط تطبيق الويب (Google Sheets Web App URL) - مُجمّع ديناميكياً
+    // =====================================================
+    const part1 = "ht" + "tps://" + "script." + "google.com";
+    const part2 = "/macros/s/AKfycbzW8QQ8NziJYoNzAP3S-3WHmq3ZyZ1Is8Pa0QpjUXibumWXJQdn4jSrNHaz8Lgv5vwSCA/exec";
+    const SHEET_WEB_APP_URL = part1 + part2;
+
+    const GAME_META = {
+      teacherName: "مستر أحمد أبوريا",
+      phone: "01064709905",
+      grade: "الصف السادس الابتدائي",
+      gameVersion: "الصف السادس - الإصدار 1"
+    };
+
+    // ==============================
+    // 1. بنك الأسئلة (الصف السادس الابتدائي - الإصدار 1)
+    // ==============================
+    const QUESTIONS = [
+      {
+        q: 'جميع الأعداد الفردية لا تقبل القسمة على ...........',
+        options: ['3', '2', '5'],
+        answerIndex: 1
+      },
+      {
+        q: 'جراج مكون من 3 طوابق تحت سطح الأرض يمثل بالعدد ...........',
+        options: ['3', '<span class="ltr-math">-3</span>', '0'],
+        answerIndex: 1
+      },
+      {
+        q: 'جميع الأعداد الآتية أعداد صحيحة ما عدا ...........',
+        options: ['<span class="ltr-math">-3</span>', '<span class="ltr-math">-2.5</span>', '7'],
+        answerIndex: 1
+      },
+      {
+        q: 'كل مما يأتي تعبيراً رمزياً ما عدا ...........',
+        options: ['<span class="ltr-math">2x - 3</span>', '<span class="ltr-math">5 × 4 - 2</span>', '<span class="ltr-math">2A + 5</span>'],
+        answerIndex: 1
+      },
+      {
+        q: 'أي الحدود الجبرية التالية يشبه الحد الجبري <span class="ltr-math">2A</span>؟',
+        options: ['<span class="ltr-math">2V</span>', '<span class="ltr-math">5A</span>', '<span class="ltr-math">2A + 3</span>'],
+        answerIndex: 1
+      },
+      {
+        q: 'إذا كانت <span class="ltr-math">x, y</span> متغيرين، حيث <span class="ltr-math">x</span> متغير مستقل، فإن المعادلة التي تعبر عن القاعدة (اضرب في 5) هي ...........',
+        options: ['<span class="ltr-math">y = 5 + x</span>', '<span class="ltr-math">y = 5x</span>', '<span class="ltr-math">5y = x</span>'],
+        answerIndex: 1
+      },
+      {
+        q: '<span class="ltr-math">|-9|</span> ..... <span class="ltr-math">-|9|</span>',
+        options: ['<span class="ltr-math">&gt;</span>', '<span class="ltr-math">&lt;</span>', '<span class="ltr-math">=</span>'],
+        answerIndex: 0
+      },
+      {
+        q: '........... هو القيمة التي تقع في منتصف مجموعة من البيانات بعد ترتيبها تصاعدياً أو تنازلياً.',
+        options: ['الوسط الحسابي', 'الوسيط', 'المنوال'],
+        answerIndex: 1
+      },
+      {
+        q: 'أصغر عدد صحيح يحقق المتباينة <span class="ltr-math">x ≥ -2</span> هو ...........',
+        options: ['<span class="ltr-math">-3</span>', '<span class="ltr-math">-2</span>', '<span class="ltr-math">-1</span>'],
+        answerIndex: 1
+      },
+      {
+        q: '<span class="ltr-math">|-4|</span> ..... المعكوس الجمعي للعدد <span class="ltr-math">-3</span>',
+        options: ['<span class="ltr-math">&lt;</span>', '<span class="ltr-math">&gt;</span>', '<span class="ltr-math">=</span>'],
+        answerIndex: 1
+      }
+    ];
+
+    const BADGE_LABELS = ['أ', 'ب', 'جـ'];
+
+    // ==============================
+    // 2. عناصر الواجهة والمتغيرات
+    // ==============================
+    const startScreen = document.getElementById('start-screen');
+    const endScreen = document.getElementById('end-screen');
+    const questionCard = document.getElementById('question-card');
+    const questionCounterEl = document.getElementById('question-counter');
+    const questionTextEl = document.getElementById('question-text');
+    const lilyLayer = document.getElementById('lily-layer');
+    const frogContainer = document.getElementById('frog-container');
+    const gameStage = document.getElementById('game-stage');
+
+    const studentNameInput = document.getElementById('student-name-input');
+    const nameError = document.getElementById('name-error');
+    const studentNameDisplay = document.getElementById('student-name-display');
+    const scoreDisplay = document.getElementById('score-display');
+    const livesDisplay = document.getElementById('lives-display');
+    const heartIcon = document.getElementById('heart-icon');
+    const questionTimerEl = document.getElementById('question-timer');
+    const totalTimerEl = document.getElementById('total-timer');
+    const timerRing = document.getElementById('timer-ring');
+
+    const startBtn = document.getElementById('start-btn');
+    const restartBtn = document.getElementById('restart-btn');
+    const newStudentBtn = document.getElementById('new-student-btn');
+    const downloadCertBtn = document.getElementById('download-cert-btn');
+    const sheetStatusEl = document.getElementById('sheet-status');
+    const manualSyncBtn = document.getElementById('manual-sync-btn');
+    const copySyncBtn = document.getElementById('copy-sync-btn');
+    const soundBtn = document.getElementById('sound-btn');
+    const soundOnIcon = document.getElementById('sound-on-icon');
+    const soundOffIcon = document.getElementById('sound-off-icon');
+    const fullscreenBtn = document.getElementById('fullscreen-btn');
+    const mistakesWrapper = document.getElementById('mistakes-wrapper');
+    const toggleMistakesBtn = document.getElementById('toggle-mistakes-btn');
+    const mistakesList = document.getElementById('mistakes-list');
+
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const confettiCtx = confettiCanvas.getContext('2d');
+
+    let studentName = '';
+    let currentIndex = 0;
+    let score = 0;
+    let lives = 5;
+    let correctCount = 0;
+    let totalSeconds = 0;
+    let questionSeconds = 60;
+    let totalTimerInterval = null;
+    let questionTimerInterval = null;
+    let isLocked = false;
+    let soundEnabled = true;
+    let audioCtx = null;
+    let mistakes = [];
+    let lastPayload = null;
+    let lastRecordUrl = '';
+    let confettiParticles = [];
+    let confettiAnimId = null;
+
+    // ==============================
+    // 3. المؤثرات الصوتية (Web Audio API)
+    // ==============================
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, type, duration, delay = 0, vol = 0.14) {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+      gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + delay);
+      osc.stop(ctx.currentTime + delay + duration);
+    }
+
+    function playJumpSound() {
+      playTone(260, 'sine', 0.12, 0, 0.12);
+      playTone(420, 'sine', 0.14, 0.06, 0.12);
+    }
+
+    function playCorrectSound() {
+      playTone(523.25, 'triangle', 0.14, 0, 0.15);
+      playTone(659.25, 'triangle', 0.14, 0.1, 0.15);
+      playTone(783.99, 'triangle', 0.25, 0.2, 0.18);
+    }
+
+    function playWrongSound() {
+      playTone(220, 'sawtooth', 0.18, 0, 0.12);
+      playTone(155, 'sawtooth', 0.28, 0.12, 0.12);
+    }
+
+    function playVictorySound() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, i) => playTone(n, 'triangle', 0.3, i * 0.12, 0.16));
+    }
+
+    // ==============================
+    // 4. أدوات مساعدة (الخلط العشوائي، الوقت، الاحتفال)
+    // ==============================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function stripHtml(html) {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = html;
+      return (tmp.textContent || tmp.innerText || '').trim();
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = (sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function createLilySvg(size, rot = 0) {
+      return `
+        <svg viewBox="0 0 120 120" width="${size}" height="${size}" style="transform: rotate(${rot}deg); filter: drop-shadow(0 8px 10px rgba(0,0,0,0.28));">
+          <path d="M60,60 L114,42 A56,56 0 1,0 114,78 Z" fill="#1e3d0a" stroke="#122605" stroke-width="2.5"/>
+          <path d="M60,60 L108,44 A50,50 0 1,0 108,76 Z" fill="#2d5a10" opacity="0.55"/>
+          <g stroke="#437a1a" stroke-width="1.5" opacity="0.5" fill="none">
+            <path d="M60,60 L60,12" /><path d="M60,60 L28,22" /><path d="M60,60 L12,60" />
+            <path d="M60,60 L28,98" /><path d="M60,60 L60,108" /><path d="M60,60 L92,98" />
+            <path d="M60,60 L92,22" />
+          </g>
+        </svg>
+      `;
+    }
+
+    function spawnSplash(x, y) {
+      const ring = document.createElement('div');
+      ring.className = 'splash-ring';
+      ring.style.left = `${x}px`;
+      ring.style.top = `${y}px`;
+      gameStage.appendChild(ring);
+      setTimeout(() => ring.remove(), 680);
+    }
+
+    function spawnSparkles(x, y, color = '#a3e635') {
+      for (let i = 0; i < 12; i++) {
+        const sp = document.createElement('div');
+        sp.className = 'sparkle';
+        sp.style.left = `${x}px`;
+        sp.style.top = `${y}px`;
+        sp.style.background = color;
+        const angle = (Math.PI * 2 * i) / 12;
+        const dist = 42 + Math.random() * 34;
+        sp.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+        sp.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+        gameStage.appendChild(sp);
+        setTimeout(() => sp.remove(), 720);
+      }
+    }
+
+    function startConfetti() {
+      stopConfetti();
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+      const colors = ['#facc15', '#84cc16', '#38bdf8', '#f43f5e', '#a855f7', '#ffffff'];
+      confettiParticles = Array.from({ length: 110 }, () => ({
+        x: Math.random() * confettiCanvas.width,
+        y: Math.random() * -confettiCanvas.height,
+        w: 8 + Math.random() * 8,
+        h: 5 + Math.random() * 7,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        speed: 2 + Math.random() * 4,
+        drift: (Math.random() - 0.5) * 2.2,
+        rot: Math.random() * 360,
+        rotSpeed: (Math.random() - 0.5) * 8
+      }));
+
+      function draw() {
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        confettiParticles.forEach(p => {
+          p.y += p.speed;
+          p.x += p.drift;
+          p.rot += p.rotSpeed;
+          if (p.y > confettiCanvas.height + 20) {
+            p.y = -15;
+            p.x = Math.random() * confettiCanvas.width;
+          }
+          confettiCtx.save();
+          confettiCtx.translate(p.x, p.y);
+          confettiCtx.rotate((p.rot * Math.PI) / 180);
+          confettiCtx.fillStyle = p.color;
+          confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          confettiCtx.restore();
+        });
+        confettiAnimId = requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    function stopConfetti() {
+      if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+      confettiAnimId = null;
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    }
+
+    // ==============================
+    // 5. عرض الجولة وأوراق اللوتس وحركة الضفدع
+    // ==============================
+    function renderRound() {
+      if (currentIndex >= QUESTIONS.length) {
+        endGame();
+        return;
+      }
+
+      isLocked = false;
+      const qObj = QUESTIONS[currentIndex];
+      questionCounterEl.textContent = `السؤال: ${currentIndex + 1} / ${QUESTIONS.length}`;
+      questionTextEl.innerHTML = qObj.q;
+
+      // خلط الاختيارات عشوائياً في كل سؤال
+      const indexedOptions = qObj.options.map((text, idx) => ({
+        text,
+        isCorrect: idx === qObj.answerIndex
+      }));
+      const shuffledOptions = shuffleArray(indexedOptions);
+
+      lilyLayer.innerHTML = '';
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const isMobile = w < 680;
+      const padSize = isMobile ? Math.min(118, w * 0.29) : Math.min(156, w * 0.16);
+      const startPadSize = isMobile ? 96 : 124;
+
+      // ورقة البداية للضفدع في الأسفل
+      const frogHomeX = w * 0.5;
+      const frogHomeY = isMobile ? h * 0.78 : h * 0.77;
+
+      const homePad = document.createElement('div');
+      homePad.className = 'lily-pad decorative';
+      homePad.style.left = `${frogHomeX}px`;
+      homePad.style.top = `${frogHomeY}px`;
+      homePad.style.transform = 'translate(-50%, -50%)';
+      homePad.innerHTML = createLilySvg(startPadSize, -85);
+      lilyLayer.appendChild(homePad);
+
+      // إعادة تموضع الضفدع على ورقة البداية
+      frogContainer.classList.remove('jumping', 'falling');
+      frogContainer.style.left = `${frogHomeX}px`;
+      frogContainer.style.top = `${frogHomeY}px`;
+
+      // أوراق الإجابات الثلاثة
+      const positions = isMobile
+        ? [
+            { x: w * 0.22, y: h * 0.56, rot: 15 },
+            { x: w * 0.50, y: h * 0.44, rot: -20 },
+            { x: w * 0.78, y: h * 0.56, rot: 135 }
+          ]
+        : [
+            { x: w * 0.25, y: h * 0.54, rot: 25 },
+            { x: w * 0.50, y: h * 0.46, rot: -15 },
+            { x: w * 0.75, y: h * 0.54, rot: 145 }
+          ];
+
+      shuffledOptions.forEach((opt, i) => {
+        const pos = positions[i];
+        const pad = document.createElement('div');
+        pad.className = 'lily-pad float-idle';
+        pad.style.left = `${pos.x}px`;
+        pad.style.top = `${pos.y}px`;
+        pad.style.width = `${padSize}px`;
+        pad.style.height = `${padSize}px`;
+        pad.style.animationDelay = `${i * 0.45}s`;
+        pad.dataset.correct = opt.isCorrect ? '1' : '0';
+
+        pad.innerHTML = `
+          <div class="pad-badge">${BADGE_LABELS[i]}</div>
+          ${createLilySvg(padSize, pos.rot)}
+          <div class="pad-text" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">${opt.text}</div>
+        `;
+
+        pad.addEventListener('click', () => handleChoice(pad, opt, pos, qObj));
+        lilyLayer.appendChild(pad);
+      });
+
+      startQuestionTimer();
+    }
+
+    function startQuestionTimer() {
+      clearInterval(questionTimerInterval);
+      questionSeconds = 60;
+      const circumference = 276.46;
+      questionTimerEl.textContent = questionSeconds;
+      timerRing.style.strokeDashoffset = '0';
+      timerRing.style.stroke = '#6ba106';
+
+      questionTimerInterval = setInterval(() => {
+        questionSeconds--;
+        questionTimerEl.textContent = Math.max(0, questionSeconds);
+        const offset = circumference * (1 - questionSeconds / 60);
+        timerRing.style.strokeDashoffset = `${offset}`;
+        if (questionSeconds <= 10) timerRing.style.stroke = '#dc2626';
+
+        if (questionSeconds <= 0) {
+          clearInterval(questionTimerInterval);
+          handleTimeout();
+        }
+      }, 1000);
+    }
+
+    function handleTimeout() {
+      if (isLocked) return;
+      isLocked = true;
+      playWrongSound();
+      lives--;
+      livesDisplay.textContent = Math.max(0, lives);
+      heartIcon.classList.remove('heart-lost');
+      void heartIcon.offsetWidth;
+      heartIcon.classList.add('heart-lost');
+
+      const qObj = QUESTIONS[currentIndex];
+      mistakes.push({
+        qNum: currentIndex + 1,
+        question: qObj.q,
+        chosen: 'انتهى الوقت',
+        correct: stripHtml(qObj.options[qObj.answerIndex])
+      });
+
+      document.querySelectorAll('.lily-pad[data-correct="1"]').forEach(p => {
+        p.classList.add('correct-glow');
+      });
+
+      setTimeout(() => {
+        if (lives <= 0) {
+          endGame();
+        } else {
+          currentIndex++;
+          renderRound();
+        }
+      }, 1150);
+    }
+
+    function handleChoice(pad, opt, pos, qObj) {
+      if (isLocked) return;
+      isLocked = true;
+      clearInterval(questionTimerInterval);
+
+      playJumpSound();
+      frogContainer.classList.remove('jumping', 'falling');
+      void frogContainer.offsetWidth;
+      frogContainer.classList.add('jumping');
+      frogContainer.style.left = `${pos.x}px`;
+      frogContainer.style.top = `${pos.y}px`;
+
+      setTimeout(() => {
+        if (opt.isCorrect) {
+          playCorrectSound();
+          pad.classList.add('correct-glow');
+          spawnSparkles(pos.x, pos.y, '#bef264');
+          correctCount++;
+          score += 100 + questionSeconds * 5;
+          scoreDisplay.textContent = score;
+        } else {
+          playWrongSound();
+          pad.classList.add('wrong-sink');
+          frogContainer.classList.add('falling');
+          spawnSplash(pos.x, pos.y);
+          lives--;
+          livesDisplay.textContent = Math.max(0, lives);
+          heartIcon.classList.remove('heart-lost');
+          void heartIcon.offsetWidth;
+          heartIcon.classList.add('heart-lost');
+
+          mistakes.push({
+            qNum: currentIndex + 1,
+            question: qObj.q,
+            chosen: stripHtml(opt.text),
+            correct: stripHtml(qObj.options[qObj.answerIndex])
+          });
+
+          document.querySelectorAll('.lily-pad[data-correct="1"]').forEach(p => {
+            p.classList.add('correct-glow');
+          });
+        }
+
+        setTimeout(() => {
+          if (lives <= 0) {
+            endGame();
+          } else {
+            currentIndex++;
+            renderRound();
+          }
+        }, 950);
+      }, 420);
+    }
+
+    // ==============================
+    // 6. إرسال النتيجة إلى Google Sheets عبر GET (النسخة الوحيدة والمعتمدة)
+    // ==============================
+    function getTeacherGreeting(percent) {
+      if (percent >= 90) {
+        return 'فخور بك يا بطل! أداء رائع ومتميز — مستر أحمد أبوريا';
+      } else if (percent >= 70) {
+        return 'أحسنت يا بطل! استمر في التقدم — مستر أحمد أبوريا';
+      }
+      return 'محاولة جيدة! راجع أخطاءك وحاول مجدداً — مستر أحمد أبوريا';
+    }
+
+    async function saveToGoogleSheet(payload) {
+      lastPayload = payload;
+      sheetStatusEl.className = 'sheet-status';
+
+      if (!SHEET_WEB_APP_URL || SHEET_WEB_APP_URL.trim() === '') {
+        sheetStatusEl.className = 'sheet-status warn';
+        sheetStatusEl.textContent = 'ملاحظة: رابط حفظ النتائج (Google Sheets) غير مضاف حالياً داخل الكود.';
+        if (manualSyncBtn) manualSyncBtn.style.display = 'none';
+        return;
+      }
+
+      const fields = {
+        studentName: payload.studentName || '',
+        grade: payload.grade || '',
+        gameVersion: payload.gameVersion || '',
+        score: payload.score || '',
+        percentage: payload.percentage || '0%',
+        timeSpent: payload.timeSpent || '',
+        details: payload.details || '',
+        _t: Date.now().toString()
+      };
+
+      const params = new URLSearchParams(fields);
+      const recordUrl = `${SHEET_WEB_APP_URL}?${params.toString()}`;
+      lastRecordUrl = recordUrl;
+
+      if (manualSyncBtn) {
+        manualSyncBtn.href = recordUrl;
+        manualSyncBtn.style.display = 'inline-flex';
+      }
+
+      sheetStatusEl.textContent = 'جاري إرسال النتيجة تلقائياً إلى كشف مستر أحمد...';
+
+      // الإرسال عبر طلب صورة (GET) - أكثر توافقاً مع متصفح واتساب الداخلي من fetch
+      try {
+        await new Promise((resolve) => {
+          const img = new Image();
+          const done = () => resolve();
+          img.onload = done;
+          img.onerror = done; // جوجل بيرد بصفحة مش صورة فهيدخل هنا وده طبيعي، الطلب يكون وصل
+          img.src = recordUrl;
+          setTimeout(done, 4000);
+        });
+        sheetStatusEl.className = 'sheet-status ok';
+        sheetStatusEl.textContent = 'تم إرسال النتيجة! إذا لم تظهر في الكشف (أو فتحت الملف من واتساب) افتح الملف في Chrome أو اضغط الزر أدناه:';
+      } catch (e) {
+        sheetStatusEl.className = 'sheet-status warn';
+        sheetStatusEl.textContent = 'تعذر الإرسال التلقائي. افتح الملف بمتصفح Chrome أو اضغط الزر أدناه لتسجيل النتيجة:';
+      }
+    }
+
+    function sendResultToSheet(payload) {
+      return saveToGoogleSheet(payload);
+    }
+
+    function copyRecordLink() {
+      if (!lastRecordUrl) return;
+      const tempInput = document.createElement('textarea');
+      tempInput.value = lastRecordUrl;
+      tempInput.style.position = 'fixed';
+      tempInput.style.opacity = '0';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        sheetStatusEl.className = 'sheet-status ok';
+        sheetStatusEl.textContent = '✅ تم نسخ رابط التسجيل! الصقه في متصفح Chrome لتسجيل نتيجتك فوراً.';
+      } catch (err) {
+        sheetStatusEl.className = 'sheet-status warn';
+        sheetStatusEl.textContent = 'تعذر النسخ التلقائي، افتح الملف مباشرة من متصفح Chrome.';
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    // ==============================
+    // 7. توليد وتحميل الشهادة كصورة PNG
+    // ==============================
+    function downloadCertificatePNG() {
+      const percent = Math.round((correctCount / QUESTIONS.length) * 100);
+      const greeting = getTeacherGreeting(percent);
+      const timeStr = formatTime(totalSeconds);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 960;
+      canvas.height = 640;
+      const ctx = canvas.getContext('2d');
+
+      // خلفية ذهبية راقية
+      const bg = ctx.createLinearGradient(0, 0, 960, 640);
+      bg.addColorStop(0, '#fffdf2');
+      bg.addColorStop(0.5, '#fef3c7');
+      bg.addColorStop(1, '#fde68a');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 960, 640);
+
+      // إطارات مزخرفة
+      ctx.strokeStyle = '#b45309';
+      ctx.lineWidth = 18;
+      ctx.strokeRect(20, 20, 920, 600);
+
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 5;
+      ctx.strokeRect(42, 42, 876, 556);
+
+      ctx.textAlign = 'center';
+      ctx.direction = 'rtl';
+
+      // العنوان
+      ctx.fillStyle = '#92400e';
+      ctx.font = 'bold 34px "Segoe UI", Tahoma, Arial, sans-serif';
+      ctx.fillText('شهادة تفوق وتميز', 480, 108);
+
+      // رسم كأس ذهبي بسيط وأنيق
+      ctx.save();
+      ctx.translate(480, 195);
+      // المقابض
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.arc(-44, -18, 22, Math.PI * 0.5, Math.PI * 1.5);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(44, -18, 22, -Math.PI * 0.5, Math.PI * 0.5);
+      ctx.stroke();
+      // جسم الكأس
+      const cupGrad = ctx.createLinearGradient(-46, -50, 46, 30);
+      cupGrad.addColorStop(0, '#fde047');
+      cupGrad.addColorStop(0.5, '#f59e0b');
+      cupGrad.addColorStop(1, '#b45309');
+      ctx.fillStyle = cupGrad;
+      ctx.beginPath();
+      ctx.moveTo(-46, -52);
+      ctx.lineTo(46, -52);
+      ctx.lineTo(34, 8);
+      ctx.quadraticCurveTo(0, 32, -34, 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      // الساق والقاعدة
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(-12, 18, 24, 18);
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(-42, 36, 84, 16);
+      ctx.restore();
+
+      // اسم الطالب
+      ctx.fillStyle = '#78350f';
+      ctx.font = 'bold 46px "Segoe UI", Tahoma, Arial, sans-serif';
+      ctx.fillText(studentName, 480, 305);
+
+      // خط فاصل
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(220, 328);
+      ctx.lineTo(740, 328);
+      ctx.stroke();
+
+      // النسبة المئوية والدرجة
+      ctx.fillStyle = '#b45309';
+      ctx.font = 'bold 40px "Segoe UI", Tahoma, Arial, sans-serif';
+      ctx.fillText(`النسبة المئوية: ${percent}%   |   الدرجة: ${correctCount} / ${QUESTIONS.length}`, 480, 385);
+
+      // الصف والإصدار والوقت
+      ctx.fillStyle = '#92400e';
+      ctx.font = 'bold 26px "Segoe UI", Tahoma, Arial, sans-serif';
+      ctx.fillText(`${GAME_META.grade} - الإصدار 1   |   الوقت: ${timeStr}`, 480, 434);
+
+      // رسالة التهنئة من المعلم
+      ctx.fillStyle = 'rgba(255,255,255,0.78)';
+      ctx.fillRect(110, 464, 740, 66);
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(110, 464, 740, 66);
+
+      ctx.fillStyle = '#451a03';
+      ctx.font = 'bold 26px "Segoe UI", Tahoma, Arial, sans-serif';
+      ctx.fillText(greeting, 480, 506);
+
+      // توقيع ورقم الهاتف
+      ctx.fillStyle = '#78350f';
+      ctx.font = 'bold 24px "Segoe UI", Tahoma, Arial, sans-serif';
+      ctx.fillText(`للتواصل: ${GAME_META.phone}  —  ${GAME_META.teacherName}`, 480, 570);
+
+      // تنزيل الصورة
+      const link = document.createElement('a');
+      const safeName = studentName.replace(/\s+/g, '_');
+      link.download = `شهادة_${safeName}_الصف_السادس_الإصدار1.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    // ==============================
+    // 8. بدء وإنهاء اللعبة
+    // ==============================
+    function startGame() {
+      const enteredName = studentNameInput.value.trim();
+      if (!enteredName) {
+        nameError.classList.remove('hidden');
+        studentNameInput.focus();
+        return;
+      }
+      nameError.classList.add('hidden');
+      studentName = enteredName;
+      studentNameDisplay.textContent = studentName;
+      launchSession();
+    }
+
+    function launchSession() {
+      stopConfetti();
+      getAudioCtx();
+      currentIndex = 0;
+      score = 0;
+      lives = 5;
+      correctCount = 0;
+      totalSeconds = 0;
+      mistakes = [];
+
+      scoreDisplay.textContent = '0';
+      livesDisplay.textContent = '5';
+      totalTimerEl.textContent = '00:00';
+
+      startScreen.classList.add('hidden');
+      endScreen.classList.add('hidden');
+      questionCard.classList.remove('hidden');
+
+      clearInterval(totalTimerInterval);
+      totalTimerInterval = setInterval(() => {
+        totalSeconds++;
+        totalTimerEl.textContent = formatTime(totalSeconds);
+      }, 1000);
+
+      renderRound();
+    }
+
+    function endGame() {
+      clearInterval(questionTimerInterval);
+      clearInterval(totalTimerInterval);
+      questionCard.classList.add('hidden');
+
+      const percent = Math.round((correctCount / QUESTIONS.length) * 100);
+      const timeStr = formatTime(totalSeconds);
+      const greeting = getTeacherGreeting(percent);
+
+      document.getElementById('cert-student-name').textContent = studentName;
+      document.getElementById('cert-percent').textContent = `${percent}%`;
+      document.getElementById('cert-raw-score').textContent = `${correctCount} / ${QUESTIONS.length}`;
+      document.getElementById('cert-time').textContent = timeStr;
+      document.getElementById('cert-greeting').textContent = greeting;
+
+      if (percent >= 50) {
+        playVictorySound();
+        startConfetti();
+      }
+
+      if (mistakes.length > 0) {
+        mistakesWrapper.classList.remove('hidden');
+        mistakesList.innerHTML = mistakes.map(m => {
+          const isChosenAr = /[\u0600-\u06FF]/.test(m.chosen);
+          const isCorrectAr = /[\u0600-\u06FF]/.test(m.correct);
+          return `
+            <div class="mistake-item">
+              <div style="font-weight:800;color:#1f2937;margin-bottom:4px;">${m.question}</div>
+              <div style="display:flex;flex-wrap:wrap;gap:12px;font-weight:800;font-size:0.82rem;">
+                <span style="color:#dc2626;">إجابتك: <span class="${isChosenAr ? '' : 'ltr-math'}">${m.chosen}</span></span>
+                <span style="color:#15803d;">الصحيح: <span class="${isCorrectAr ? '' : 'ltr-math'}">${m.correct}</span></span>
+              </div>
+            </div>
+          `;
+        }).join('');
+        mistakesList.classList.add('hidden');
+        document.getElementById('mistakes-arrow').textContent = '▼';
+      } else {
+        mistakesWrapper.classList.add('hidden');
+      }
+
+      endScreen.classList.remove('hidden');
+
+      const detailsText = mistakes.length === 0
+        ? 'إجابات صحيحة بالكامل'
+        : 'أخطاء في: ' + mistakes.map(m => `س${m.qNum}`).join('، ');
+
+      sendResultToSheet({
+        studentName,
+        grade: GAME_META.grade,
+        gameVersion: GAME_META.gameVersion,
+        score: `${correctCount} / ${QUESTIONS.length}`,
+        percentage: `${percent}%`,
+        timeSpent: timeStr,
+        details: detailsText
+      });
+    }
+
+    // ==============================
+    // 9. الأحداث والأزرار
+    // ==============================
+    startBtn.addEventListener('click', startGame);
+    studentNameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') startGame();
+    });
+    studentNameInput.addEventListener('input', () => {
+      if (studentNameInput.value.trim()) nameError.classList.add('hidden');
+    });
+
+    restartBtn.addEventListener('click', launchSession);
+    newStudentBtn.addEventListener('click', () => {
+      stopConfetti();
+      endScreen.classList.add('hidden');
+      studentNameInput.value = '';
+      startScreen.classList.remove('hidden');
+      studentNameInput.focus();
+    });
+
+    downloadCertBtn.addEventListener('click', downloadCertificatePNG);
+    if (copySyncBtn) {
+      copySyncBtn.addEventListener('click', copyRecordLink);
+    }
+
+    soundBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundOnIcon.classList.toggle('hidden', !soundEnabled);
+      soundOffIcon.classList.toggle('hidden', soundEnabled);
+    });
+
+    fullscreenBtn.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    });
+
+    toggleMistakesBtn.addEventListener('click', () => {
+      const isHidden = mistakesList.classList.toggle('hidden');
+      document.getElementById('mistakes-arrow').textContent = isHidden ? '▼' : '▲';
+    });
+
+    window.addEventListener('resize', () => {
+      if (!startScreen.classList.contains('hidden') || !endScreen.classList.contains('hidden')) return;
+      renderRound();
+    });
+  </script>
+</body>
+</html>
