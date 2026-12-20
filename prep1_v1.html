@@ -1,0 +1,2600 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>تحدي الرياضيات - الصف الأول الإعدادي - الإصدار 1 | مستر أحمد أبوريا</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
+      overflow: hidden;
+      background-color: #16aef7;
+      color: #fff;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* خلفية البركة المائية المتحركة */
+    .pond-bg {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 30%, rgba(255,255,255,0.22) 0%, transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(255,255,255,0.18) 0%, transparent 45%),
+        linear-gradient(180deg, #16aef7 0%, #24bfff 45%, #0e95dc 100%);
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .water-caustics {
+      position: absolute;
+      inset: -50%;
+      background-image:
+        radial-gradient(ellipse at 30% 40%, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 55%),
+        radial-gradient(ellipse at 70% 60%, rgba(173,240,255,0.25) 0%, rgba(255,255,255,0) 50%);
+      background-size: 320px 260px;
+      animation: driftWater 18s linear infinite;
+      opacity: 0.72;
+      pointer-events: none;
+    }
+
+    .water-ripples-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.42;
+      pointer-events: none;
+      animation: rippleFloat 14s ease-in-out infinite alternate;
+    }
+
+    @keyframes driftWater {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(40px, 60px) scale(1.06); }
+      100% { transform: translate(0, 0) scale(1); }
+    }
+
+    @keyframes rippleFloat {
+      0% { transform: translateY(0px) scale(1); }
+      100% { transform: translateY(22px) scale(1.04); }
+    }
+
+    /* كانفاس الاحتفال بالقصاصات */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 70;
+    }
+
+    /* شريط المعلومات العلوي */
+    .hud-top {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      min-height: 62px;
+      background: linear-gradient(180deg, #6ba106 0%, #568504 100%);
+      border-bottom: 4px solid #3f6402;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      gap: 8px;
+      z-index: 40;
+    }
+
+    .hud-pill {
+      background: rgba(255, 255, 255, 0.16);
+      border: 2px solid rgba(255, 255, 255, 0.32);
+      border-radius: 12px;
+      padding: 3px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 68px;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.12);
+    }
+
+    .hud-pill-label {
+      font-size: 10px;
+      font-weight: 800;
+      color: #e9ffbe;
+      line-height: 1.1;
+      margin-bottom: 1px;
+    }
+
+    .hud-pill-value {
+      font-size: 15px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.1;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .hud-center {
+      text-align: center;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .hud-title {
+      margin: 0;
+      font-size: clamp(0.84rem, 2.1vw, 1.18rem);
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.28);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-student-bar {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #f4ffda;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* بطاقة السؤال العائمة */
+    .question-card {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(94%, 860px);
+      background: #ffffff;
+      color: #1f2937;
+      border-radius: 16px;
+      padding: 15px 18px 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22), 0 3px 0 #d1d5db;
+      border: 2px solid #e5e7eb;
+      z-index: 35;
+      text-align: center;
+    }
+
+    .question-badge {
+      position: absolute;
+      top: -12px;
+      right: 16px;
+      background: #143305;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 12px;
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+      border: 2px solid #76b808;
+    }
+
+    .question-text {
+      font-size: clamp(0.94rem, 2.2vw, 1.35rem);
+      font-weight: 800;
+      line-height: 1.55;
+      color: #111827;
+    }
+
+    /* الكسور والدائرية والأسس الرياضية */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      vertical-align: middle;
+      text-align: center;
+      padding: 0 4px;
+      line-height: 1.05;
+      font-size: 0.88em;
+    }
+    .frac .num {
+      border-bottom: 2px solid currentColor;
+      padding-bottom: 1px;
+    }
+    .frac .den {
+      padding-top: 1px;
+    }
+
+    .overbar {
+      text-decoration: overline;
+      text-decoration-thickness: 2px;
+      display: inline-block;
+    }
+
+    sup {
+      font-size: 0.68em;
+      line-height: 0;
+    }
+
+    /* منطقة اللعب والبركة */
+    .game-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      overflow: hidden;
+    }
+
+    .lily-pad {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transform: translate(-50%, -50%);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease, opacity 0.3s ease;
+      transform-origin: center center;
+      filter: drop-shadow(0 12px 10px rgba(0, 58, 95, 0.36));
+    }
+
+    .lily-pad:not(.decorative):not(.disabled):hover {
+      transform: translate(-50%, -50%) scale(1.07);
+      filter: drop-shadow(0 0 16px rgba(190, 255, 70, 0.9)) drop-shadow(0 12px 12px rgba(0, 58, 95, 0.32));
+    }
+
+    .lily-pad:not(.decorative):not(.disabled):active {
+      transform: translate(-50%, -50%) scale(0.95);
+    }
+
+    .lily-pad.decorative {
+      pointer-events: none;
+      opacity: 0.95;
+    }
+
+    .lily-pad.correct-glow {
+      filter: drop-shadow(0 0 22px #84ff00) drop-shadow(0 0 10px #ffffff) !important;
+      transform: translate(-50%, -50%) scale(1.09) !important;
+    }
+
+    .lily-pad.wrong-sink {
+      animation: sinkShake 0.65s ease forwards;
+      filter: drop-shadow(0 0 18px #ff2a2a) !important;
+    }
+
+    @keyframes sinkShake {
+      0%   { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      15%  { transform: translate(calc(-50% - 8px), -50%) rotate(-5deg); }
+      30%  { transform: translate(calc(-50% + 8px), -50%) rotate(5deg); }
+      45%  { transform: translate(calc(-50% - 5px), -45%) rotate(-3deg); }
+      70%  { transform: translate(-50%, -35%) scale(0.86); opacity: 0.65; }
+      100% { transform: translate(-50%, -25%) scale(0.75); opacity: 0.25; }
+    }
+
+    .lily-pad.float-idle {
+      animation: padFloat 4.2s ease-in-out infinite alternate;
+    }
+
+    @keyframes padFloat {
+      0% { transform: translate(-50%, -50%) translateY(0px) rotate(0deg); }
+      100% { transform: translate(-50%, -50%) translateY(-6px) rotate(1.5deg); }
+    }
+
+    .pad-badge {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #88d608 0%, #4d8a02 100%);
+      border: 2.5px solid #f4ffda;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.32);
+      z-index: 4;
+    }
+
+    .pad-text {
+      position: relative;
+      z-index: 3;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: clamp(0.86rem, 1.85vw, 1.22rem);
+      text-align: center;
+      line-height: 1.25;
+      padding: 4px 9px;
+      border-radius: 12px;
+      background: rgba(18, 52, 4, 0.38);
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.92);
+      max-width: 88%;
+      word-wrap: break-word;
+    }
+
+    .pad-text.long-opt {
+      font-size: clamp(0.7rem, 1.4vw, 0.94rem);
+      padding: 3px 6px;
+    }
+
+    /* الضفدع SVG */
+    #frog-container {
+      position: absolute;
+      width: 98px;
+      height: 98px;
+      transform: translate(-50%, -50%);
+      z-index: 25;
+      pointer-events: none;
+      transition: left 0.48s cubic-bezier(0.25, 0.8, 0.25, 1), top 0.48s cubic-bezier(0.25, 0.8, 0.25, 1);
+      filter: drop-shadow(0 10px 10px rgba(0, 48, 82, 0.42));
+    }
+
+    #frog-svg {
+      animation: frogBreathe 2.6s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+
+    @keyframes frogBreathe {
+      0%, 100% { transform: scale(1, 1); }
+      50% { transform: scale(1.03, 0.97); }
+    }
+
+    #frog-container.jumping #frog-svg {
+      animation: frogArc 0.48s ease-out;
+    }
+
+    #frog-container.falling #frog-svg {
+      animation: frogFall 0.65s ease-in forwards;
+    }
+
+    @keyframes frogArc {
+      0%   { transform: scale(1) translateY(0); }
+      45%  { transform: scale(1.36) translateY(-26px); }
+      85%  { transform: scale(0.96) translateY(4px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+
+    @keyframes frogFall {
+      0%   { transform: scale(1) rotate(0deg); opacity: 1; }
+      35%  { transform: scale(1.1) rotate(-18deg); opacity: 1; }
+      100% { transform: scale(0.2) rotate(320deg); opacity: 0; }
+    }
+
+    .splash-ring {
+      position: absolute;
+      border: 4px solid rgba(255, 255, 255, 0.9);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 22;
+      animation: expandSplash 0.65s ease-out forwards;
+    }
+
+    @keyframes expandSplash {
+      0% { width: 24px; height: 24px; opacity: 1; border-width: 5px; }
+      100% { width: 170px; height: 170px; opacity: 0; border-width: 1px; }
+    }
+
+    .sparkle {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 30;
+      animation: burstParticle 0.7s ease-out forwards;
+    }
+
+    @keyframes burstParticle {
+      0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0); opacity: 0; }
+    }
+
+    .heart-lost {
+      animation: heartBreak 0.5s ease;
+    }
+
+    @keyframes heartBreak {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.45) rotate(-15deg); }
+      60% { transform: scale(0.7) rotate(15deg); }
+    }
+
+    /* الشريط السفلي مع العلامة التجارية */
+    .hud-bottom {
+      position: fixed;
+      bottom: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 40;
+      pointer-events: none;
+    }
+
+    .brand-footer-pill {
+      pointer-events: auto;
+      background: rgba(20, 51, 5, 0.9);
+      border: 2px solid #88d608;
+      color: #f4ffda;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: clamp(0.72rem, 1.8vw, 0.9rem);
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.28);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .brand-footer-pill a {
+      color: #c6ff00;
+      text-decoration: none;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .timer-group {
+      display: flex;
+      align-items: center;
+      pointer-events: auto;
+    }
+
+    .timer-circle {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 5px 14px rgba(0,0,0,0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      border: 3px solid #6ba106;
+    }
+
+    .timer-circle svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .timer-number {
+      font-size: 21px;
+      font-weight: 900;
+      color: #243b05;
+      z-index: 2;
+    }
+
+    .total-time-pill {
+      background: #eff7e1;
+      color: #1f3305;
+      font-weight: 900;
+      font-size: 14px;
+      padding: 6px 14px 6px 24px;
+      margin-left: -18px;
+      border-radius: 999px;
+      border: 3px solid #6ba106;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      direction: ltr;
+    }
+
+    .controls-group {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .ctrl-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: #eff7e1;
+      border: 3px solid #6ba106;
+      color: #2c4a04;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.22);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .ctrl-btn:hover { background: #ffffff; transform: translateY(-2px); }
+    .ctrl-btn:active { transform: scale(0.92); }
+
+    /* شاشات البداية والنهاية */
+    .overlay-screen {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 60, 102, 0.78);
+      backdrop-filter: blur(7px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 60;
+    }
+
+    .hidden { display: none !important; }
+
+    .modal-card {
+      background: #ffffff;
+      color: #1f2937;
+      border-radius: 26px;
+      padding: 24px 20px;
+      width: min(96%, 540px);
+      max-height: 94vh;
+      overflow-y: auto;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.38), 0 6px 0 #5a8c04;
+      border: 4px solid #76b808;
+      animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .modal-card.trophy-modal {
+      border-color: #eab308;
+      box-shadow: 0 20px 55px rgba(0,0,0,0.42), 0 6px 0 #ca8a04;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.84); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-title {
+      margin: 4px 0 4px;
+      font-size: clamp(1.24rem, 3.2vw, 1.72rem);
+      font-weight: 900;
+      color: #365314;
+    }
+
+    .version-chip {
+      display: inline-block;
+      background: #fef9c3;
+      color: #854d0e;
+      border: 2px solid #facc15;
+      font-size: 0.85rem;
+      font-weight: 900;
+      padding: 2px 14px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .brand-banner {
+      background: linear-gradient(90deg, #eff7e1, #e1f5be, #eff7e1);
+      border: 2px solid #88d608;
+      border-radius: 14px;
+      padding: 8px 14px;
+      margin-bottom: 16px;
+      color: #243b05;
+      font-weight: 900;
+      font-size: 0.94rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .input-group {
+      margin-bottom: 14px;
+      text-align: right;
+    }
+
+    .input-label {
+      display: block;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+
+    .student-input {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      font-family: inherit;
+      color: #111827;
+      background: #f9fafb;
+      border: 3px solid #cbd5e1;
+      border-radius: 14px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .student-input:focus {
+      border-color: #6ba106;
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(107, 161, 6, 0.2);
+    }
+
+    .input-error {
+      color: #dc2626;
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-top: 6px;
+      text-align: right;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .info-box {
+      background: #f0fdf4;
+      border: 2px solid #bbf7d0;
+      border-radius: 14px;
+      padding: 8px 6px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #14532d;
+    }
+
+    .info-box.sky { background: #f0f9ff; border-color: #bae6fd; color: #0c4a6e; }
+    .info-box.amber { background: #fffbeb; border-color: #fde68a; color: #78350f; }
+
+    /* بطاقة الكأس الذهبي وشهادة التميز */
+    .certificate-box {
+      position: relative;
+      background: linear-gradient(145deg, #fffdf0 0%, #fef3c7 48%, #fde68a 100%);
+      border: 4px solid #d97706;
+      border-radius: 22px;
+      padding: 18px 16px 16px;
+      margin-bottom: 14px;
+      box-shadow: inset 0 0 0 3px #fef9c3, 0 8px 20px rgba(180, 83, 9, 0.22);
+    }
+
+    .trophy-svg-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 6px;
+      filter: drop-shadow(0 6px 10px rgba(180, 83, 9, 0.35));
+      animation: trophyFloat 2.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes trophyFloat {
+      0% { transform: translateY(0px) scale(1); }
+      100% { transform: translateY(-5px) scale(1.03); }
+    }
+
+    .cert-heading {
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: #92400e;
+      margin-bottom: 4px;
+    }
+
+    .cert-student-name {
+      font-size: clamp(1.35rem, 3.8vw, 1.9rem);
+      font-weight: 900;
+      color: #78350f;
+      margin: 4px 0;
+      text-shadow: 0 1px 0 #ffffff;
+    }
+
+    .cert-score-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin: 8px 0;
+      flex-wrap: wrap;
+    }
+
+    .cert-percent-badge {
+      background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+      color: #ffffff;
+      font-size: 1.45rem;
+      font-weight: 900;
+      padding: 4px 18px;
+      border-radius: 999px;
+      border: 2.5px solid #fef3c7;
+      box-shadow: 0 3px 8px rgba(120, 53, 15, 0.3);
+      direction: ltr;
+    }
+
+    .cert-raw-badge {
+      background: #ffffff;
+      color: #78350f;
+      font-size: 1.05rem;
+      font-weight: 900;
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 2px solid #f59e0b;
+      direction: ltr;
+    }
+
+    .cert-greeting {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1.5px dashed #d97706;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #78350f;
+      line-height: 1.5;
+      margin: 8px 0 6px;
+    }
+
+    .cert-meta {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #92400e;
+    }
+
+    .sheet-status {
+      font-size: 0.84rem;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      background: #f0f9ff;
+      color: #0369a1;
+      border: 1.5px solid #bae6fd;
+    }
+
+    .sheet-status.ok {
+      background: #f0fdf4;
+      color: #15803d;
+      border-color: #bbf7d0;
+    }
+
+    .sheet-status.warn {
+      background: #fffbeb;
+      color: #b45309;
+      border-color: #fde68a;
+    }
+
+    .retry-send-btn {
+      margin-top: 6px;
+      background: #0284c7;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 2px solid #bae6fd;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .retry-send-btn:hover { background: #0369a1; }
+    .retry-send-btn:active { transform: scale(0.95); }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #88d608 0%, #5da304 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.08rem;
+      font-weight: 900;
+      padding: 11px 22px;
+      border-radius: 999px;
+      border: 3px solid #e9ffbe;
+      box-shadow: 0 5px 0 #3f7002, 0 8px 16px rgba(0,0,0,0.2);
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .btn-primary:hover { transform: translateY(-2px); }
+    .btn-primary:active { transform: translateY(3px); box-shadow: 0 2px 0 #3f7002; }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #facc15 0%, #d97706 100%);
+      color: #451a03;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 900;
+      padding: 11px 22px;
+      border-radius: 999px;
+      border: 3px solid #fef9c3;
+      box-shadow: 0 5px 0 #92400e, 0 8px 16px rgba(0,0,0,0.2);
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      width: 100%;
+      margin-bottom: 10px;
+    }
+
+    .btn-gold:hover { transform: translateY(-2px); }
+    .btn-gold:active { transform: translateY(3px); box-shadow: 0 2px 0 #92400e; }
+
+    .btn-secondary {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.02rem;
+      font-weight: 900;
+      padding: 11px 20px;
+      border-radius: 999px;
+      border: 3px solid #e0f2fe;
+      box-shadow: 0 5px 0 #075985, 0 8px 16px rgba(0,0,0,0.18);
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .btn-secondary:hover { transform: translateY(-2px); }
+    .btn-secondary:active { transform: translateY(3px); box-shadow: 0 2px 0 #075985; }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .mistakes-toggle {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 800;
+      background: #fef2f2;
+      border: 2px solid #fecaca;
+      color: #b91c1c;
+      border-radius: 12px;
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .mistakes-list {
+      margin-top: 8px;
+      max-height: 160px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: right;
+    }
+
+    .mistake-item {
+      background: #f9fafb;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+    }
+
+    .ltr-math {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    }
+
+    @media (max-width: 680px) {
+      .hud-top { padding: 4px 8px; gap: 5px; }
+      .hud-pill { min-width: 54px; padding: 2px 6px; }
+      .hud-pill-value { font-size: 13px; }
+      .question-card { top: 68px; padding: 12px 10px 10px; }
+      .question-text { font-size: clamp(0.84rem, 3.3vw, 1.04rem); line-height: 1.45; }
+      .pad-badge { width: 26px; height: 26px; font-size: 13px; top: -8px; }
+      #frog-container { width: 76px; height: 76px; }
+      .timer-circle { width: 54px; height: 54px; }
+      .timer-number { font-size: 18px; }
+      .total-time-pill { font-size: 12.5px; padding: 4px 10px 4px 20px; }
+      .ctrl-btn { width: 38px; height: 38px; }
+      .hud-bottom {
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .brand-footer-pill {
+        order: 3;
+        width: 100%;
+        margin-top: 4px;
+        padding: 4px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- كانفاس قصاصات الاحتفال -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- خلفية البركة المائية المتحركة -->
+  <div class="pond-bg">
+    <div class="water-caustics"></div>
+    <svg class="water-ripples-svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+      <g fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.55">
+        <path d="M50,150 Q180,90 300,160 T580,140 T890,170 T1180,130" />
+        <path d="M-20,340 Q140,280 280,350 T620,320 T940,360 T1240,310" />
+        <path d="M40,540 Q210,480 390,560 T730,520 T1060,570 T1260,510" />
+        <path d="M100,720 Q280,660 470,730 T830,690 T1150,740" />
+        <ellipse cx="220" cy="240" rx="58" ry="26" />
+        <ellipse cx="940" cy="460" rx="70" ry="30" />
+        <ellipse cx="640" cy="610" rx="52" ry="22" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- شريط المعلومات العلوي -->
+  <header class="hud-top">
+    <div class="hud-pill">
+      <span class="hud-pill-label">النقاط</span>
+      <span class="hud-pill-value">
+        <span style="display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;border:2px solid #fff;font-size:11px;">★</span>
+        <span id="score-display">0</span>
+      </span>
+    </div>
+
+    <div class="hud-center">
+      <h1 class="hud-title">تحدي الرياضيات - الصف الأول الإعدادي (الإصدار 1)</h1>
+      <div class="hud-student-bar">
+        الطالب: <span id="student-name-display">—</span> | مستر أحمد أبوريا - <span dir="ltr">01064709905</span>
+      </div>
+    </div>
+
+    <div class="hud-pill">
+      <span class="hud-pill-label">الأرواح</span>
+      <span class="hud-pill-value">
+        <svg id="heart-icon" width="19" height="19" viewBox="0 0 24 24" fill="#ffebee" stroke="#ffffff" stroke-width="2">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+        <span id="lives-display">5</span>
+      </span>
+    </div>
+  </header>
+
+  <!-- بطاقة السؤال العائمة -->
+  <section id="question-card" class="question-card hidden">
+    <div class="question-badge" id="question-counter">السؤال: 1 / 63</div>
+    <div class="question-text" id="question-text">...</div>
+  </section>
+
+  <!-- مساحة البركة وأوراق الشجر والضفدع -->
+  <main id="game-stage" class="game-stage">
+    <div id="lily-layer"></div>
+
+    <!-- الضفدع اللطيف بحقيبة الظهر -->
+    <div id="frog-container" style="left: 50%; top: 79%;">
+      <svg id="frog-svg" viewBox="0 0 120 120" width="100%" height="100%">
+        <path d="M22,68 C8,65 5,82 14,90 C18,94 26,86 28,78 Z" fill="#5ca80c" stroke="#224400" stroke-width="3"/>
+        <path d="M98,68 C112,65 115,82 106,90 C102,94 94,86 92,78 Z" fill="#5ca80c" stroke="#224400" stroke-width="3"/>
+        <path d="M10,72 L4,65 M12,78 L3,78 M16,86 L10,94" stroke="#5ca80c" stroke-width="5" stroke-linecap="round"/>
+        <path d="M110,72 L116,65 M108,78 L117,78 M104,86 L110,94" stroke="#5ca80c" stroke-width="5" stroke-linecap="round"/>
+        <path d="M32,48 C22,42 18,32 24,26" fill="none" stroke="#62b40e" stroke-width="9" stroke-linecap="round"/>
+        <path d="M88,48 C98,42 102,32 96,26" fill="none" stroke="#62b40e" stroke-width="9" stroke-linecap="round"/>
+        <circle cx="24" cy="24" r="4" fill="#62b40e" stroke="#224400" stroke-width="2"/>
+        <circle cx="17" cy="28" r="3.5" fill="#62b40e" stroke="#224400" stroke-width="2"/>
+        <circle cx="31" cy="22" r="3.5" fill="#62b40e" stroke="#224400" stroke-width="2"/>
+        <circle cx="96" cy="24" r="4" fill="#62b40e" stroke="#224400" stroke-width="2"/>
+        <circle cx="103" cy="28" r="3.5" fill="#62b40e" stroke="#224400" stroke-width="2"/>
+        <circle cx="89" cy="22" r="3.5" fill="#62b40e" stroke="#224400" stroke-width="2"/>
+        <ellipse cx="60" cy="66" rx="33" ry="36" fill="#71c712" stroke="#224400" stroke-width="3.5"/>
+        <ellipse cx="60" cy="70" rx="22" ry="26" fill="#9de33c" opacity="0.55"/>
+        <rect x="38" y="54" width="44" height="36" rx="11" fill="#8e24aa" stroke="#3c0950" stroke-width="3"/>
+        <path d="M40,58 Q60,44 80,58" fill="#ab47bc" stroke="#3c0950" stroke-width="2.5"/>
+        <path d="M44,54 L36,44 M76,54 L84,44" stroke="#5c1370" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="60" cy="73" r="9.5" fill="#82d40b" stroke="#ffffff" stroke-width="2"/>
+        <text x="60" y="77" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="900" font-family="Arial">e</text>
+        <ellipse cx="60" cy="34" rx="25" ry="17" fill="#71c712" stroke="#224400" stroke-width="3.5"/>
+        <circle cx="44" cy="26" r="9" fill="#ffffff" stroke="#224400" stroke-width="2.5"/>
+        <circle cx="76" cy="26" r="9" fill="#ffffff" stroke="#224400" stroke-width="2.5"/>
+        <circle cx="44" cy="24" r="4.5" fill="#111827"/>
+        <circle cx="76" cy="24" r="4.5" fill="#111827"/>
+        <circle cx="45.5" cy="22.5" r="1.5" fill="#ffffff"/>
+        <circle cx="77.5" cy="22.5" r="1.5" fill="#ffffff"/>
+      </svg>
+    </div>
+  </main>
+
+  <!-- شريط التحكم السفلي مع اسم المعلم والهاتف -->
+  <footer class="hud-bottom">
+    <div class="controls-group">
+      <button id="fullscreen-btn" class="ctrl-btn" title="ملء الشاشة" aria-label="ملء الشاشة">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+        </svg>
+      </button>
+      <button id="sound-btn" class="ctrl-btn" title="الصوت" aria-label="تشغيل أو كتم الصوت">
+        <svg id="sound-on-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg id="sound-off-icon" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="brand-footer-pill">
+      مستر أحمد أبوريا | <a href="tel:01064709905">01064709905</a> | الأول الإعدادي - الإصدار 1
+    </div>
+
+    <div class="timer-group" dir="ltr">
+      <div class="timer-circle">
+        <svg viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="44" fill="none" stroke="#e5e7eb" stroke-width="8"></circle>
+          <circle id="timer-ring" cx="50" cy="50" r="44" fill="none" stroke="#6ba106" stroke-width="8"
+                  stroke-dasharray="276.46" stroke-dashoffset="0" stroke-linecap="round"></circle>
+        </svg>
+        <span class="timer-number" id="question-timer">60</span>
+      </div>
+      <div class="total-time-pill" id="total-timer">00:00</div>
+    </div>
+  </footer>
+
+  <!-- شاشة البداية -->
+  <div id="start-screen" class="overlay-screen">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:center;margin-bottom:4px;">
+        <svg viewBox="0 0 120 120" width="84" height="84">
+          <ellipse cx="60" cy="70" rx="34" ry="34" fill="#71c712" stroke="#224400" stroke-width="3.5"/>
+          <rect x="38" y="56" width="44" height="34" rx="10" fill="#8e24aa" stroke="#3c0950" stroke-width="3"/>
+          <circle cx="60" cy="73" r="9" fill="#82d40b" stroke="#fff" stroke-width="2"/>
+          <text x="60" y="77" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">e</text>
+          <ellipse cx="60" cy="36" rx="25" ry="17" fill="#71c712" stroke="#224400" stroke-width="3.5"/>
+          <circle cx="44" cy="28" r="9" fill="#fff" stroke="#224400" stroke-width="2.5"/>
+          <circle cx="76" cy="28" r="9" fill="#fff" stroke="#224400" stroke-width="2.5"/>
+          <circle cx="44" cy="26" r="4.5" fill="#111827"/>
+          <circle cx="76" cy="26" r="4.5" fill="#111827"/>
+          <path d="M48,43 Q60,50 72,43" fill="none" stroke="#224400" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <h2 class="modal-title">تحدي الرياضيات - الصف الأول الإعدادي</h2>
+      <div class="version-chip">الإصدار 1 — مراجعة شاملة (الوحدات 1 إلى 4)</div>
+
+      <div class="brand-banner">
+        <span>👨‍🏫 مستر أحمد أبوريا</span>
+        <span>|</span>
+        <span dir="ltr">📞 01064709905</span>
+      </div>
+
+      <div class="input-group">
+        <label class="input-label" for="student-name-input">اسم الطالب:</label>
+        <input type="text" id="student-name-input" class="student-input" placeholder="اكتب اسمك هنا يا بطل..." maxlength="40" autocomplete="off" />
+        <div id="name-error" class="input-error hidden">من فضلك اكتب اسم الطالب أولاً لبدء التحدي!</div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <div style="font-size:1.25rem;margin-bottom:2px;">❤️</div>
+          <div>5 محاولات</div>
+        </div>
+        <div class="info-box sky">
+          <div style="font-size:1.25rem;margin-bottom:2px;">❓</div>
+          <div>63 سؤالاً</div>
+        </div>
+        <div class="info-box amber">
+          <div style="font-size:1.25rem;margin-bottom:2px;">⏱️</div>
+          <div>60 ثانية للسؤال</div>
+        </div>
+      </div>
+
+      <button id="start-btn" class="btn-primary" style="width:100%;font-size:1.22rem;padding:13px;">ابدأ التحدي 🚀</button>
+    </div>
+  </div>
+
+  <!-- شاشة كأس الفوز الذهبي وشهادة التميز النهائية -->
+  <div id="end-screen" class="overlay-screen hidden">
+    <div class="modal-card trophy-modal">
+
+      <div class="certificate-box">
+        <div class="cert-heading">🏆 شهادة تفوق وتميز 🏆</div>
+
+        <div class="trophy-svg-wrap">
+          <svg viewBox="0 0 180 155" width="128" height="110">
+            <defs>
+              <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fef08a" />
+                <stop offset="35%" stop-color="#f59e0b" />
+                <stop offset="70%" stop-color="#d97706" />
+                <stop offset="100%" stop-color="#fde047" />
+              </linearGradient>
+              <linearGradient id="shineGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.7" />
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <path d="M52,34 C22,30 22,78 58,82" fill="none" stroke="url(#goldGrad)" stroke-width="11" stroke-linecap="round"/>
+            <path d="M128,34 C158,30 158,78 122,82" fill="none" stroke="url(#goldGrad)" stroke-width="11" stroke-linecap="round"/>
+            <path d="M46,20 L134,20 L126,76 C122,98 106,108 90,108 C74,108 58,98 54,76 Z" fill="url(#goldGrad)" stroke="#92400e" stroke-width="3"/>
+            <path d="M58,28 L80,28 L76,78 C74,90 70,96 64,92 Z" fill="url(#shineGrad)"/>
+            <polygon points="90,38 96,52 111,53 99,63 103,78 90,70 77,78 81,63 69,53 84,52" fill="#ffffff" opacity="0.92"/>
+            <rect x="78" y="106" width="24" height="16" fill="url(#goldGrad)" stroke="#92400e" stroke-width="2.5"/>
+            <rect x="60" y="120" width="60" height="12" rx="4" fill="#92400e"/>
+            <rect x="48" y="132" width="84" height="16" rx="5" fill="#78350f" stroke="#f59e0b" stroke-width="2"/>
+          </svg>
+        </div>
+
+        <div id="cert-student-name" class="cert-student-name">اسم الطالب</div>
+
+        <div class="cert-score-row">
+          <span id="cert-percent" class="cert-percent-badge">100%</span>
+          <span id="cert-raw-score" class="cert-raw-badge">63 / 63</span>
+        </div>
+
+        <div class="cert-meta">الصف الأول الإعدادي - الإصدار 1</div>
+        <div class="cert-meta" style="margin-top:2px;">الوقت المستغرق: <span id="cert-time" dir="ltr">00:00</span></div>
+
+        <div id="cert-greeting" class="cert-greeting">
+          فخور بك يا بطل! أداء رائع ومتميز — مستر أحمد أبوريا
+        </div>
+
+        <div class="cert-meta" dir="ltr">📞 01064709905</div>
+      </div>
+
+      <!-- حالة الحفظ في جوجل شيت -->
+      <div id="sheet-status-wrap" style="margin-bottom:12px;">
+        <div id="sheet-status" class="sheet-status" style="margin-bottom:8px;">جاري تسجيل النتيجة في كشف مستر أحمد...</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a id="manual-sync-btn" href="#" target="_blank" rel="noopener" class="btn-secondary" style="flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;min-width:180px;">📥 تسجيل نتيجتي في الكشف</a>
+          <button id="copy-sync-btn" type="button" class="retry-send-btn" style="margin-top:0;padding:10px 14px;border-radius:999px;font-size:0.9rem;">📋 نسخ رابط التسجيل</button>
+        </div>
+      </div>
+
+      <!-- زر حفظ الشهادة كصورة -->
+      <button id="download-cert-btn" type="button" class="btn-gold">📥 حفظ الشهادة كصورة (PNG)</button>
+
+      <!-- أزرار التحكم -->
+      <div class="actions-row">
+        <button id="restart-btn" type="button" class="btn-primary">إعادة اللعب 🔄</button>
+        <button id="new-student-btn" type="button" class="btn-secondary">طالب جديد 👤</button>
+      </div>
+
+      <!-- مراجعة الأخطاء إن وجدت -->
+      <div id="mistakes-wrapper" class="hidden" style="margin-bottom:12px;">
+        <button id="toggle-mistakes-btn" type="button" class="mistakes-toggle">
+          <span>مراجعة الأسئلة التي أخطأت فيها</span>
+          <span id="mistakes-arrow">▼</span>
+        </button>
+        <div id="mistakes-list" class="mistakes-list hidden"></div>
+      </div>
+
+      <div class="brand-banner" style="margin-bottom:0;font-size:0.86rem;">
+        إعداد وتقديم: مستر أحمد أبوريا | <span dir="ltr">01064709905</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =====================================================
+    // إعدادات اللعبة ورابط Google Sheets
+    // =====================================================
+    const SHEET_WEB_APP_URL = [
+      "https://script.google.com/macros/s/",
+      "AKfycbxm11vwhQjCAVE-H4LTC9lWBbVdcTcKWY59OtRjFcnJC3lGn7E2DZfocgR7AFv_VxMe",
+      "/exec"
+    ].join("");
+
+    const GAME_META = {
+      teacherName: "مستر أحمد أبوريا",
+      phone: "01064709905",
+      grade: "الصف الأول الإعدادي",
+      gameVersion: "الأول الإعدادي - الإصدار 1",
+      maxLives: 5,
+      questionTime: 60
+    };
+
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 44; // 276.46
+    const BADGE_LABELS = ["أ", "ب", "جـ", "د"];
+
+    // =====================================================
+    // بنك الأسئلة الـ 63 للصف الأول الإعدادي (الوحدات 1 - 4)
+    // =====================================================
+    const QUESTIONS = [
+      // ----- الوحدة الأولى (1 – 26) -----
+      {
+        text: "إذا تساوت نسبتان فإن حاصل ضرب الطرفين = حاصل ضرب .......... (سوهاج 2026)",
+        options: [
+          { html: "ضعف الطرفين", plain: "ضعف الطرفين", isCorrect: false },
+          { html: "نصف الطرفين", plain: "نصف الطرفين", isCorrect: false },
+          { html: "الوسطين", plain: "الوسطين", isCorrect: true },
+          { html: "كل ما سبق", plain: "كل ما سبق", isCorrect: false }
+        ]
+      },
+      {
+        text: 'إذا كان: <span class="ltr-math"><span class="frac"><span class="num">2</span><span class="den">5</span></span> = <span class="frac"><span class="num">12</span><span class="den">x</span></span></span>، فما قيمة <span class="ltr-math">x</span>؟ .......... (القاهرة 2026)',
+        options: [
+          { html: '<span class="ltr-math">24</span>', plain: "24", isCorrect: false },
+          { html: '<span class="ltr-math">10</span>', plain: "10", isCorrect: false },
+          { html: '<span class="ltr-math">30</span>', plain: "30", isCorrect: true },
+          { html: '<span class="ltr-math">60</span>', plain: "60", isCorrect: false }
+        ]
+      },
+      {
+        text: 'إذا كان: <span class="ltr-math">a : 16 = 5 : 4</span>، فما قيمة <span class="ltr-math">a</span>؟ .......... (الغربية 2026)',
+        options: [
+          { html: '<span class="ltr-math">20</span>', plain: "20", isCorrect: true },
+          { html: '<span class="ltr-math">10</span>', plain: "10", isCorrect: false },
+          { html: '<span class="ltr-math">15</span>', plain: "15", isCorrect: false },
+          { html: '<span class="ltr-math">14.8</span>', plain: "14.8", isCorrect: false }
+        ]
+      },
+      {
+        text: 'إذا كان: <span class="ltr-math"><span class="frac"><span class="num">x + 1</span><span class="den">20</span></span> = <span class="frac"><span class="num">6</span><span class="den">8</span></span></span>، فما قيمة <span class="ltr-math">x</span>؟ .......... (الأقصر 2026)',
+        options: [
+          { html: '<span class="ltr-math">14</span>', plain: "14", isCorrect: true },
+          { html: '<span class="ltr-math">15</span>', plain: "15", isCorrect: false },
+          { html: '<span class="ltr-math">16</span>', plain: "16", isCorrect: false },
+          { html: '<span class="ltr-math">17</span>', plain: "17", isCorrect: false }
+        ]
+      },
+      {
+        text: 'إذا كان: <span class="ltr-math"><span class="frac"><span class="num">14</span><span class="den">x</span></span> = <span class="frac"><span class="num">y</span><span class="den">7</span></span></span>، فإن <span class="ltr-math">xy = ......</span> (الأزهر 2026)',
+        options: [
+          { html: '<span class="ltr-math">78</span>', plain: "78", isCorrect: false },
+          { html: '<span class="ltr-math">89</span>', plain: "89", isCorrect: false },
+          { html: '<span class="ltr-math">88</span>', plain: "88", isCorrect: false },
+          { html: '<span class="ltr-math">98</span>', plain: "98", isCorrect: true }
+        ]
+      },
+      {
+        text: 'إذا كان: <span class="ltr-math">2x - 3y = 0</span>، فإن قيمة <span class="ltr-math"><span class="frac"><span class="num">x</span><span class="den">y</span></span> = ......</span> (القليوبية 2026)',
+        options: [
+          { html: '<span class="ltr-math"><span class="frac"><span class="num">3</span><span class="den">2</span></span></span>', plain: "3/2", isCorrect: true },
+          { html: '<span class="ltr-math"><span class="frac"><span class="num">2</span><span class="den">3</span></span></span>', plain: "2/3", isCorrect: false },
+          { html: '<span class="ltr-math"><span class="frac"><span class="num">2</span><span class="den">5</span></span></span>', plain: "2/5", isCorrect: false },
+          { html: '<span class="ltr-math"><span class="frac"><span class="num">5</span><span class="den">3</span></span></span>', plain: "5/3", isCorrect: false }
+        ]
+      },
+      {
+        text: 'سيارة تستهلك <span class="ltr-math">5</span> لترات من البنزين لتقطع مسافة <span class="ltr-math">100</span> كم، فإنها تستهلك ...... لتراً لقطع مسافة <span class="ltr-math">180</span> كم. (المنيا 2026)',
+        options: [
+          { html: '<span class="ltr-math">8</span>', plain: "8", isCorrect: false },
+          { html: '<span class="ltr-math">9</span>', plain: "9", isCorrect: true },
+          { html: '<span class="ltr-math">10</span>', plain: "10", isCorrect: false },
+          { html: '<span class="ltr-math">18</span>', plain: "18", isCorrect: false }
+        ]
+      },
+      {
+        text: 'إذا كان الطول في الرسم <span class="ltr-math">8</span> سم، والطول الحقيقي <span class="ltr-math">32</span> متراً، فإن مقياس الرسم = .......... (الجيزة 2026)',
+        options: [
+          { html: '<span class="ltr-math">1 : 40</span>', plain: "1 : 40", isCorrect: false },
+          { html: '<span class="ltr-math">1 : 400</span>', plain: "1 : 400", isCorrect: true },
+          { html: '<span class="ltr-math">1 : 4</span>', plain: "1 : 4", isCorrect: false },
+          { html: '<span class="ltr-math">1 : 4,000</span>', plain: "1 : 4,000", isCorrect: false }
+        ]
+      },
+      {
+        text: "أي من مقاييس الرسم الآتية يعبر عن تصغير؟ .......... (الغربية 2026)",
+        options: [
+          { html: '<span class="ltr-math">70 : 1</span>', plain: "70 : 1", isCorrect: false },
+          { html: '<span class="ltr-math">1 : 7,000</span>', plain: "1 : 7,000", isCorrect: true },
+          { html: '<span class="ltr-math">500 : 1</span>', plain: "500 : 1", isCorrect: false },
+          { html: '<span class="ltr-math">7,000 : 1</span>', plain: "7,000 : 1", isCorrect: false }
+        ]
+      },
+      {
+        text: 'اشترى يوسف حذاء بمبلغ <span class="ltr-math">550</span> جنيهاً بعد أن حصل على خصم <span class="ltr-math">12%</span>، فإن السعر الأصلي للحذاء هو ........ جنيه. (المنيا 2026)',
+        options: [
+          { html: '<span class="ltr-math">473</span>', plain: "473", isCorrect: false },
+          { html: '<span class="ltr-math">500</span>', plain: "500", isCorrect: false },
+          { html: '<span class="ltr-math">625</span>', plain: "625", isCorrect: true },
+          { html: '<span class="ltr-math">600</span>', plain: "600", isCorrect: false }
+        ]
+      },
+      {
+        text: 'إذا زاد سعر سيارة من <span class="ltr-math">250,000</span> جنيه إلى <span class="ltr-math">300,000</span> جنيه، فإن معدل الزيادة يساوي .......... (البحيرة 2026)',
+        options: [
+          { html: '<span class="ltr-math">10%</span>', plain: "10%", isCorrect: false },
+          { html: '<span class="ltr-math">20%</span>', plain: "20%", isCorrect: true },
+          { html: '<span class="ltr-math">50%</span>', plain: "50%", isCorrect: false },
+          { html: '<span class="ltr-math">70%</span>', plain: "70%", isCorrect: false }
+        ]
+      },
+      {
+        text: 'لتقسيم قطعة من السلك طولها <span class="ltr-math">36</span> سم بنسبة <span class="ltr-math">1 : 2 : 3</span> يكون طول أكبر قطعة = ....... سم. (الغربية 2026)',
+        options: [
+          { html: '<span class="ltr-math">6</span>', plain: "6", isCorrect: false },
+          { html: '<span class="ltr-math">9</span>', plain: "9", isCorrect: false },
+          { html: '<span class="ltr-math">12</span>', plain: "12", isCorrect: false },
+          { html: '<span class="ltr-math">18</span>', plain: "18", isCorrect: true }
+        ]
+      },
+      {
+        text: 'قُسم مبلغ <span class="ltr-math">600</span> جنيه بين <span class="ltr-math">3</span> أشخاص بنسبة <span class="ltr-math">2 : 3 : 7</span>، فإن الفرق بين أكبر وأصغر نصيب = ...... جنيه. (الدقهلية 2026)',
+        options: [
+          { html: '<span class="ltr-math">200</span>', plain: "200", isCorrect: false },
+          { html: '<span class="ltr-math">250</span>', plain: "250", isCorrect: true },
+          { html: '<span class="ltr-math">50</span>', plain: "50", isCorrect: false },
+          { html: '<span class="ltr-math">450</span>', plain: "450", isCorrect: false }
+        ]
+      },
+      {
+        text: 'عددان النسبة بينهما <span class="ltr-math">3 : 5</span> فإذا كان الفرق بينهما <span class="ltr-math">16</span>، فإن العدد الأكبر هو .......... (الشرقية 2026)',
+        options: [
+          { html: '<span class="ltr-math">10</span>', plain: "10", isCorrect: false },
+          { html: '<span class="ltr-math">20</span>', plain: "20", isCorrect: false },
+          { html: '<span class="ltr-math">30</span>', plain: "30", isCorrect: false },
+          { html: '<span class="ltr-math">40</span>', plain: "40", isCorrect: true }
+        ]
+      },
+      {
+        text: 'إذا كانت: <span class="ltr-math">{6 , 9} = {9 , y + 2}</span>، فإن <span class="ltr-math">y = ......</span> (دمياط 2026)',
+        options: [
+          { html: '<span class="ltr-math">9</span>', plain: "9", isCorrect: false },
+          { html: '<span class="ltr-math">6</span>', plain: "6", isCorrect: false },
+          { html: '<span class="ltr-math">4</span>', plain: "4", isCorrect: true },
+          { html: '<span class="ltr-math">8</span>', plain: "8", isCorrect: false }
+        ]
+      },
+      {
+        text: 'إذا كان: <span class="ltr-math">(x - 2) ∉ {4 , 7 , 8}</span>، فإن <span class="ltr-math">x = ......</span> (الدقهلية 2026)',
+        options: [
+          { html: '<span class="ltr-math">9</span>', plain: "9", isCorrect: false },
+          { html: '<span class="ltr-math">10</span>', plain: "10", isCorrect: false },
+          { html: '<span class="ltr-math">6</span>', plain: "6", isCorrect: false },
+          { html: '<span class="ltr-math">8</span>', plain: "8", isCorrect: true }
+        ]
+      },
+      {
+        text: 'إذا كان عدد عناصر <span class="ltr-math">A ∩ B</span> يساوي <span class="ltr-math">5</span> فإن عدد عناصر <span class="ltr-math">A</span> لا يمكن أن يساوي .......... (قنا 2026)',
+        options: [
+          { html: '<span class="ltr-math">4</span>', plain: "4", isCorrect: true },
+          { html: '<span class="ltr-math">5</span>', plain: "5", isCorrect: false },
+          { html: '<span class="ltr-math">6</span>', plain: "6", isCorrect: false },
+          { html: '<span class="ltr-math">10</span>', plain: "10", isCorrect: false }
+        ]
+      },
+      {
+        text: 'إذا كان: <span class="ltr-math">A ⊂ B</span>، فإن <span class="ltr-math">A ∩ B = ......</span> (الشرقية 2026)',
+        options: [
+          { html: '<span class="ltr-math">A</span>', plain: "A", isCorrect: true },
+          { html: '<span class="ltr-math">B</span>', plain: "B", isCorrect: false },
+          { html: '<span class="ltr-math">∅</span>', plain: "∅", isCorrect: false },
+          { html: "غير ذلك", plain: "غير ذلك", isCorrect: false }
+        ]
+      },
+      {
+        text: 'إذا كان: <span class="ltr-math">A = {2 , 3 , 4}</span>، فإن عدد المجموعات الجزئية من المجموعة <span class="ltr-math">A</span> يساوي ....... مجموعات. (السويس 2026)',
+        options: [
+          { html: '<span class="ltr-math">9</span>', plain: "9", isCorrect: false },
+          { html: '<span class="ltr-math">8</span>', plain: "8", isCorrect: true },
+          { html: '<span class="ltr-math">3</span>', plain: "3", isCorrect: false },
+          { html: '<span class="ltr-math">2</span>', plain: "2", isCorrect: false }
+        ]
+      },
+      {
+        text: 'إذا كان: <span class="ltr-math">{2 , 5 , 6} ⊂ {3 , a , 6 , b}</span>، فإن <span class="ltr-math">a + b = ......</span> (الإسماعيلية 2026)',
+        options: [
+          { html: '<span class="ltr-math">9</span>', plain: "9", isCorrect: false },
+          { html: '<span class="ltr-math">8</span>', plain: "8", isCorrect: false },
+          { html: '<span class="ltr-math">7</span>', plain: "7", isCorrect: true },
+          { html: '<span class="ltr-math">2</span>', plain: "2", isCorrect: false }
+        ]
+      },
+      {
+        text: 'المعكوس الضربي للعدد <span class="ltr-math">0.<span class="overbar">3</span></span> هو .......... (كفر الشيخ 2026)',
+        options: [
+          { html: '<span class="ltr-math"><span class="frac"><span class="num">3</span><span class="den">10</span></span></span>', plain: "3/10", isCorrect: false },
+          { html: '<span class="ltr-math"><span class="frac"><span class="num">10</span><span class="den">3</span></span></span>', plain: "10/3", isCorrect: false },
+          { html: '<span class="ltr-math">3</span>', plain: "3", isCorrect: true },
+          { html: '<span class="ltr-math"><span class="frac"><span class="num">1</span><span class="den">3</span></span></span>', plain: "1/3", isCorrect: false }
+        ]
+      },
+      {
+        text: '<span class="ltr-math">0.<span class="overbar">3</span> + 25% = ......</span> (الجيزة 2026)',
+        options: [
+          { html: '<span class="ltr-math"><span class="frac"><span class="num">7</span><span class="den">12</span></span></span>', plain: "7/12", isCorrect: true },
+          { html: '<span class="ltr-math"><span class="frac"><span class="num">12</span><span class="den">7</span></span></span>', plain: "12/7", isCorrect: false },
+          { html: '<span class="ltr-math"><span class="frac"><span class="num">4</span><span class="den">3</span></span></span>', plain: "4/3", isCorrect: false },
+          { html: '<span class="ltr-math"><span class="frac"><span class="num">3</span><span class="den">4</span></span></span>', plain: "3/4", isCorrect: false }
+        ]
+      },
+      {
+        text: 'المحايد الجمعي في <span class="ltr-math">ℤ</span> هو .......... (المنيا 2026)',
+        options: [
+          { html: '<span class="ltr-math">0</span>', plain: "0", isCorrect: true },
+          { html: '<span class="ltr-math">1</span>', plain: "1", isCorrect: false },
+          { html: '<span class="ltr-math">-1</span>', plain: "-1", isCorrect: false },
+          { html: '<span class="ltr-math">2</span>', plain: "2", isCorrect: false }
+        ]
+      },
+      {
+        text: 'إذا كان: <span class="ltr-math">a = 2 , b = -5</span>، فإن <span class="ltr-math">|b - a| = ......</span> (الشرقية 2026)',
+        options: [
+          { html: '<span class="ltr-math">-3</span>', plain: "-3", isCorrect: false },
+          { html: '<span class="ltr-math">3</span>', plain: "3", isCorrect: false },
+          { html: '<span class="ltr-math">-7</span>', plain: "-7", isCorrect: false },
+          { html: '<span class="ltr-math">7</span>', plain: "7", isCorrect: true }
+        ]
+      },
+      {
+        text: '<span class="ltr-math"><span class="frac"><span class="num">7</span><span class="den">20</span></span> = ......%</span> (الفيوم 2026)',
+        options: [
+          { html: '<span class="ltr-math">25</span>', plain: "25", isCorrect: false },
+          { html: '<span class="ltr-math">90</span>', plain: "90", isCorrect: false },
+          { html: '<span class="ltr-math">35</span>', plain: "35", isCorrect: true },
+          { html: '<span class="ltr-math">180</span>', plain: "180", isCorrect: false }
+        ]
+      },
+      {
+        text: 'أي مما يلي يكافئ العملية الحسابية <span class="ltr-math">7 - (-8)</span>؟ (الدقهلية 2026)',
+        options: [
+          { html: '<span class="ltr-math">-8 - 7</span>', plain: "-8 - 7", isCorrect: false },
+          { html: '<span class="ltr-math">7 - 8</span>', plain: "7 - 8", isCorrect: false },
+          { html: '<span class="ltr-math">|-8| - 7</span>', plain: "|-8| - 7", isCorrect: false },
+          { html: '<span class="ltr-math">8 + 7</span>', plain: "8 + 7", isCorrect: true }
+        ]
+      },
+
+      // ----- الوحدة الثانية (27 – 38) -----
+      {
+        text: 'التعبير الرياضي الذي يعبر عن ضعف العدد <span class="ltr-math">(x)</span> مضاف له <span class="ltr-math">1</span> هو .......... (سوهاج 2026)',
+        options: [
+          { html: '<span class="ltr-math">2x + 1</span>', plain: "2x + 1", isCorrect: true },
+          { html: '<span class="ltr-math">x + 2</span>', plain: "x + 2", isCorrect: false },
+          { html: '<span class="ltr-math">5x + 1</span>', plain: "5x + 1", isCorrect: false },
+          { html: '<span class="ltr-math">1 - 2x</span>', plain: "1 - 2x", isCorrect: false }
+        ]
+      },
+      {
+        text: 'ما الصيغة الرياضية التي تعبر عن المساحة <span class="ltr-math">(A)</span> لمتوازي أضلاع طول قاعدته <span class="ltr-math">(l)</span> وارتفاعه <span class="ltr-math">(h)</span>؟ (الجيزة 2026)',
+        options: [
+          { html: '<span class="ltr-math">A = <span class="frac"><span class="num">1</span><span class="den">2</span></span> l h</span>', plain: "A = 1/2 l h", isCorrect: false },
+          { html: '<span class="ltr-math">A = l + h</span>', plain: "A = l + h", isCorrect: false },
+          { html: '<span class="ltr-math">A = l h</span>', plain: "A = l h", isCorrect: true },
+          { html: '<span class="ltr-math">A = <span class="frac"><span class="num">l</span><span class="den">h</span></span></span>', plain: "A = l/h", isCorrect: false }
+        ]
+      },
+      {
+        text: 'عُمر شروق الآن <span class="ltr-math">x</span> سنة فإن عمرها بعد <span class="ltr-math">3</span> سنوات هو .......... (المنيا 2026)',
+        options: [
+          { html: '<span class="ltr-math">x + 3</span>', plain: "x + 3", isCorrect: true },
+          { html: '<span class="ltr-math">x - 3</span>', plain: "x - 3", isCorrect: false },
+          { html: '<span class="ltr-math">x ÷ 3</span>', plain: "x ÷ 3", isCorrect: false },
+          { html: '<span class="ltr-math">3x</span>', plain: "3x", isCorrect: false }
+        ]
+      },
+      {
+        text: 'المعادلة التي تكافئ المعادلة: <span class="ltr-math">2a - 1 = 6</span> هي .......... (الوادي الجديد 2026)',
+        options: [
+          { html: '<span class="ltr-math">a = 9</span>', plain: "a = 9", isCorrect: false },
+          { html: '<span class="ltr-math">3a = 7</span>', plain: "3a = 7", isCorrect: false },
+          { html: '<span class="ltr-math">2a = 5</span>', plain: "2a = 5", isCorrect: false },
+          { html: '<span class="ltr-math">2a = 7</span>', plain: "2a = 7", isCorrect: true }
+        ]
+      },
+      {
+        text: 'إذا كان: <span class="ltr-math">3k = 21</span>، فإن قيمة <span class="ltr-math">k - 5 = ......</span> (القاهرة 2026)',
+        options: [
+          { html: '<span class="ltr-math">2</span>', plain: "2", isCorrect: true },
+          { html: '<span class="ltr-math">-2</span>', plain: "-2", isCorrect: false },
+          { html: '<span class="ltr-math">3</span>', plain: "3", isCorrect: false },
+          { html: '<span class="ltr-math">7</span>', plain: "7", isCorrect: false }
+        ]
+      },
+      {
+        text: 'عددان طبيعيان متتاليان مجموعهما <span class="ltr-math">29</span>، أي من المعادلات التالية تعبر عن ذلك؟ .......... (الشرقية 2026)',
+        options: [
+          { html: '<span class="ltr-math">x + x + 2 = 29</span>', plain: "x + x + 2 = 29", isCorrect: false },
+          { html: '<span class="ltr-math">x + x + 1 = 29</span>', plain: "x + x + 1 = 29", isCorrect: true },
+          { html: '<span class="ltr-math">x + x - 1 = 28</span>', plain: "x + x - 1 = 28", isCorrect: false },
+          { html: '<span class="ltr-math">x + x + 1 = 30</span>', plain: "x + x + 1 = 30", isCorrect: false }
+        ]
+      },
+      {
+        text: "أي مما يلي حدان جبريان متشابهان؟ .......... (قنا 2026)",
+        options: [
+          { html: '<span class="ltr-math">5x , -5x<sup>2</sup></span>', plain: "5x , -5x^2", isCorrect: false },
+          { html: '<span class="ltr-math">3y , 6y</span>', plain: "3y , 6y", isCorrect: true },
+          { html: '<span class="ltr-math">y<sup>2</sup> + x<sup>2</sup></span>', plain: "y^2 + x^2", isCorrect: false },
+          { html: '<span class="ltr-math">8x , 8</span>', plain: "8x , 8", isCorrect: false }
+        ]
+      },
+      {
+        text: 'باقي طرح <span class="ltr-math">(-4x)</span> من <span class="ltr-math">(3x)</span> يساوي .......... (الغربية 2026)',
+        options: [
+          { html: '<span class="ltr-math">x</span>', plain: "x", isCorrect: false },
+          { html: '<span class="ltr-math">-x</span>', plain: "-x", isCorrect: false },
+          { html: '<span class="ltr-math">-7x</span>', plain: "-7x", isCorrect: false },
+          { html: '<span class="ltr-math">7x</span>', plain: "7x", isCorrect: true }
+        ]
+      },
+      {
+        text: 'ما نقص <span class="ltr-math">5a</span> عن <span class="ltr-math">2a</span>؟ .......... (سوهاج 2026)',
+        options: [
+          { html: '<span class="ltr-math">7a</span>', plain: "7a", isCorrect: false },
+          { html: '<span class="ltr-math">3a</span>', plain: "3a", isCorrect: false },
+          { html: '<span class="ltr-math">-7a</span>', plain: "-7a", isCorrect: false },
+          { html: '<span class="ltr-math">-3a</span>', plain: "-3a", isCorrect: true }
+        ]
+      },
+      {
+        text: 'أبسط صورة للمقدار الجبري: <span class="ltr-math">2 + 7m - 2n - 7m - 1</span> هي .......... (المنوفية 2026)',
+        options: [
+          { html: '<span class="ltr-math">1</span>', plain: "1", isCorrect: false },
+          { html: '<span class="ltr-math">-2n</span>', plain: "-2n", isCorrect: false },
+          { html: '<span class="ltr-math">1 - 2n</span>', plain: "1 - 2n", isCorrect: true },
+          { html: '<span class="ltr-math">14m</span>', plain: "14m", isCorrect: false }
+        ]
+      },
+      {
+        text: 'أي مما يلي يساوي <span class="ltr-math">5a</span>؟ .......... (القليوبية 2026)',
+        options: [
+          { html: '<span class="ltr-math">3 + 2a</span>', plain: "3 + 2a", isCorrect: false },
+          { html: '<span class="ltr-math">2 + 2a</span>', plain: "2 + 2a", isCorrect: false },
+          { html: '<span class="ltr-math">5 + a</span>', plain: "5 + a", isCorrect: false },
+          { html: '<span class="ltr-math">2a + 3a</span>', plain: "2a + 3a", isCorrect: true }
+        ]
+      },
+      {
+        text: 'إذا كان: <span class="ltr-math">2a - 13 = 17</span>، فإن: <span class="ltr-math"><span class="frac"><span class="num">1</span><span class="den">3</span></span> a = ......</span> (الغربية 2026)',
+        options: [
+          { html: '<span class="ltr-math">3</span>', plain: "3", isCorrect: false },
+          { html: '<span class="ltr-math">2</span>', plain: "2", isCorrect: false },
+          { html: '<span class="ltr-math">5</span>', plain: "5", isCorrect: true },
+          { html: '<span class="ltr-math">6</span>', plain: "6", isCorrect: false }
+        ]
+      },
+
+      // ----- الوحدة الثالثة (39 – 53) -----
+      {
+        text: 'إذا كانت النسبة بين قياسي زاويتين متتامتين هي <span class="ltr-math">3 : 7</span> فإن قياس الزاوية الصغرى = .......... ° (القليوبية 2026)',
+        options: [
+          { html: '<span class="ltr-math">27</span>', plain: "27", isCorrect: true },
+          { html: '<span class="ltr-math">63</span>', plain: "63", isCorrect: false },
+          { html: '<span class="ltr-math">54</span>', plain: "54", isCorrect: false },
+          { html: '<span class="ltr-math">126</span>', plain: "126", isCorrect: false }
+        ]
+      },
+      {
+        text: 'الزاوية التي قياسها <span class="ltr-math">40°</span> تتمم زاوية قياسها .......... (القاهرة 2026)',
+        options: [
+          { html: '<span class="ltr-math">140°</span>', plain: "140°", isCorrect: false },
+          { html: '<span class="ltr-math">50°</span>', plain: "50°", isCorrect: true },
+          { html: '<span class="ltr-math">90°</span>', plain: "90°", isCorrect: false },
+          { html: '<span class="ltr-math">180°</span>', plain: "180°", isCorrect: false }
+        ]
+      },
+      {
+        text: 'الزاوية التي قياسها <span class="ltr-math">89° 60′</span> هي زاوية نوعها .......... (دمياط 2026)',
+        options: [
+          { html: "منفرجة", plain: "منفرجة", isCorrect: false },
+          { html: "قائمة", plain: "قائمة", isCorrect: true },
+          { html: "حادة", plain: "حادة", isCorrect: false },
+          { html: "منعكسة", plain: "منعكسة", isCorrect: false }
+        ]
+      },
+      {
+        text: 'الزاوية التي قياسها <span class="ltr-math">60°</span> تكملها زاوية قياسها .......... (أسوان 2026)',
+        options: [
+          { html: '<span class="ltr-math">40°</span>', plain: "40°", isCorrect: false },
+          { html: '<span class="ltr-math">30°</span>', plain: "30°", isCorrect: false },
+          { html: '<span class="ltr-math">120°</span>', plain: "120°", isCorrect: true },
+          { html: '<span class="ltr-math">180°</span>', plain: "180°", isCorrect: false }
+        ]
+      },
+      {
+        text: "الزاوية الحادة تكملها زاوية نوعها .......... (المنيا 2026)",
+        options: [
+          { html: "منعكسة", plain: "منعكسة", isCorrect: false },
+          { html: "مستقيمة", plain: "مستقيمة", isCorrect: false },
+          { html: "منفرجة", plain: "منفرجة", isCorrect: true },
+          { html: "حادة", plain: "حادة", isCorrect: false }
+        ]
+      },
+      {
+        text: 'الزاوية التي قياسها <span class="ltr-math">70°</span>، يكون قياس زاويتها المنعكسة = .......... ° (القليوبية 2026)',
+        options: [
+          { html: '<span class="ltr-math">110</span>', plain: "110", isCorrect: false },
+          { html: '<span class="ltr-math">25</span>', plain: "25", isCorrect: false },
+          { html: '<span class="ltr-math">32</span>', plain: "32", isCorrect: false },
+          { html: '<span class="ltr-math">290</span>', plain: "290", isCorrect: true }
+        ]
+      },
+      {
+        text: 'الزاوية التي قياسها <span class="ltr-math">70°</span> تقابلها بالرأس زاوية قياسها .......... (الجيزة 2026)',
+        options: [
+          { html: '<span class="ltr-math">100°</span>', plain: "100°", isCorrect: false },
+          { html: '<span class="ltr-math">80°</span>', plain: "80°", isCorrect: false },
+          { html: '<span class="ltr-math">90°</span>', plain: "90°", isCorrect: false },
+          { html: '<span class="ltr-math">70°</span>', plain: "70°", isCorrect: true }
+        ]
+      },
+      {
+        text: 'إذا كان مجموع قياسي زاويتين في مثلث يساوي <span class="ltr-math">130°</span>، فما قياس الزاوية الثالثة؟ .......... (المنوفية 2026)',
+        options: [
+          { html: '<span class="ltr-math">30°</span>', plain: "30°", isCorrect: false },
+          { html: '<span class="ltr-math">50°</span>', plain: "50°", isCorrect: true },
+          { html: '<span class="ltr-math">230°</span>', plain: "230°", isCorrect: false },
+          { html: '<span class="ltr-math">20°</span>', plain: "20°", isCorrect: false }
+        ]
+      },
+      {
+        text: "أي من الأطوال الآتية لا تصلح أن تكون أطوالاً لأضلاع مثلث؟ .......... (القليوبية 2026)",
+        options: [
+          { html: "4 سم ، 7 سم ، 7 سم", plain: "4 سم ، 7 سم ، 7 سم", isCorrect: false },
+          { html: "7 سم ، 7 سم ، 7 سم", plain: "7 سم ، 7 سم ، 7 سم", isCorrect: false },
+          { html: "3 سم ، 4 سم ، 7 سم", plain: "3 سم ، 4 سم ، 7 سم", isCorrect: true },
+          { html: "9 سم ، 7 سم ، 5 سم", plain: "9 سم ، 7 سم ، 5 سم", isCorrect: false }
+        ]
+      },
+      {
+        text: 'مثلث أطوال أضلاعه أعداد صحيحة وكان طولا ضلعين فيه <span class="ltr-math">9</span> سم، <span class="ltr-math">4</span> سم، فإن طول الضلع الثالث يمكن أن يكون .......... سم. (كفر الشيخ 2026)',
+        options: [
+          { html: '<span class="ltr-math">19</span>', plain: "19", isCorrect: false },
+          { html: '<span class="ltr-math">5</span>', plain: "5", isCorrect: false },
+          { html: '<span class="ltr-math">7</span>', plain: "7", isCorrect: true },
+          { html: '<span class="ltr-math">13</span>', plain: "13", isCorrect: false }
+        ]
+      },
+      {
+        text: "متوازي أضلاع قطراه متعامدان وغير متساويين في الطول يسمى .......... (الأقصر 2026)",
+        options: [
+          { html: "مربعاً", plain: "مربعاً", isCorrect: false },
+          { html: "مستطيلاً", plain: "مستطيلاً", isCorrect: false },
+          { html: "معيناً", plain: "معيناً", isCorrect: true },
+          { html: "شبه منحرف", plain: "شبه منحرف", isCorrect: false }
+        ]
+      },
+      {
+        text: 'مجموع قياسات <span class="ltr-math">5</span> زوايا متجمعة حول نقطة .......... مجموع قياسات الزوايا الداخلة لمضلع خماسي. (الشرقية 2026)',
+        options: [
+          { html: '<span class="ltr-math">&gt;</span>', plain: ">", isCorrect: false },
+          { html: '<span class="ltr-math">&lt;</span>', plain: "<", isCorrect: true },
+          { html: '<span class="ltr-math">=</span>', plain: "=", isCorrect: false },
+          { html: "غير ذلك", plain: "غير ذلك", isCorrect: false }
+        ]
+      },
+      {
+        text: "قياس زاوية الشكل الخماسي المنتظم تساوي .......... (أسوان 2026)",
+        options: [
+          { html: '<span class="ltr-math">220°</span>', plain: "220°", isCorrect: false },
+          { html: '<span class="ltr-math">108°</span>', plain: "108°", isCorrect: true },
+          { html: '<span class="ltr-math">360°</span>', plain: "360°", isCorrect: false },
+          { html: '<span class="ltr-math">90°</span>', plain: "90°", isCorrect: false }
+        ]
+      },
+      {
+        text: "مجموع قياسات الزوايا الداخلة للشكل الرباعي = .......... (القاهرة 2026)",
+        options: [
+          { html: '<span class="ltr-math">540°</span>', plain: "540°", isCorrect: false },
+          { html: '<span class="ltr-math">180°</span>', plain: "180°", isCorrect: false },
+          { html: '<span class="ltr-math">360°</span>', plain: "360°", isCorrect: true },
+          { html: '<span class="ltr-math">90°</span>', plain: "90°", isCorrect: false }
+        ]
+      },
+      {
+        text: "متوازي الأضلاع الذي قطراه متساويان في الطول هو .......... (الأقصر 2026)",
+        options: [
+          { html: "المستطيل", plain: "المستطيل", isCorrect: true },
+          { html: "المعين", plain: "المعين", isCorrect: false },
+          { html: "المربع", plain: "المربع", isCorrect: false },
+          { html: "شبه المنحرف", plain: "شبه المنحرف", isCorrect: false }
+        ]
+      },
+
+      // ----- الوحدة الرابعة (54 – 63) -----
+      {
+        text: 'إذا كان مجموع <span class="ltr-math">5</span> أعداد هو <span class="ltr-math">80</span>، فإن الوسط الحسابي للأعداد هو .......... (القليوبية 2026)',
+        options: [
+          { html: '<span class="ltr-math">25</span>', plain: "25", isCorrect: false },
+          { html: '<span class="ltr-math">15</span>', plain: "15", isCorrect: false },
+          { html: '<span class="ltr-math">16</span>', plain: "16", isCorrect: true },
+          { html: '<span class="ltr-math">8</span>', plain: "8", isCorrect: false }
+        ]
+      },
+      {
+        text: 'الوسيط للقيم: <span class="ltr-math">2 , 5 , 3 , 4 , 7</span> هو .......... (الغربية 2026)',
+        options: [
+          { html: '<span class="ltr-math">7</span>', plain: "7", isCorrect: false },
+          { html: '<span class="ltr-math">3</span>', plain: "3", isCorrect: false },
+          { html: '<span class="ltr-math">4</span>', plain: "4", isCorrect: true },
+          { html: '<span class="ltr-math">5</span>', plain: "5", isCorrect: false }
+        ]
+      },
+      {
+        text: 'إذا كان المنوال للقيم: <span class="ltr-math">7 , x , 5 , 2 , 3</span> هو <span class="ltr-math">5</span>، فإن <span class="ltr-math">x = ......</span> (المنيا 2026)',
+        options: [
+          { html: '<span class="ltr-math">2</span>', plain: "2", isCorrect: false },
+          { html: '<span class="ltr-math">3</span>', plain: "3", isCorrect: false },
+          { html: '<span class="ltr-math">5</span>', plain: "5", isCorrect: true },
+          { html: '<span class="ltr-math">7</span>', plain: "7", isCorrect: false }
+        ]
+      },
+      {
+        text: 'المدى لمجموعة القيم <span class="ltr-math">13 , 17 , 24 , 14 , 9</span> يساوي .......... (الإسكندرية 2026)',
+        options: [
+          { html: '<span class="ltr-math">15</span>', plain: "15", isCorrect: true },
+          { html: '<span class="ltr-math">17</span>', plain: "17", isCorrect: false },
+          { html: '<span class="ltr-math">13</span>', plain: "13", isCorrect: false },
+          { html: '<span class="ltr-math">11</span>', plain: "11", isCorrect: false }
+        ]
+      },
+      {
+        text: 'إذا كان المدى لمجموعة من القيم هو <span class="ltr-math">16</span> وكانت القيمة الصغرى هي <span class="ltr-math">8</span>، فإن القيمة الكبرى تساوي .......... (السويس 2026)',
+        options: [
+          { html: '<span class="ltr-math">16</span>', plain: "16", isCorrect: false },
+          { html: '<span class="ltr-math">8</span>', plain: "8", isCorrect: false },
+          { html: '<span class="ltr-math">32</span>', plain: "32", isCorrect: false },
+          { html: '<span class="ltr-math">24</span>', plain: "24", isCorrect: true }
+        ]
+      },
+      {
+        text: "أي من المخططات الآتية لا يظهر البيانات الحقيقية؟ (الشرقية 2026)",
+        options: [
+          { html: "مخطط التمثيل بالنقاط", plain: "مخطط التمثيل بالنقاط", isCorrect: false },
+          { html: "المدرج التكراري", plain: "المدرج التكراري", isCorrect: true },
+          { html: "مخطط الساق والأوراق", plain: "مخطط الساق والأوراق", isCorrect: false },
+          { html: "التمثيل بالأعمدة", plain: "التمثيل بالأعمدة", isCorrect: false }
+        ]
+      },
+      {
+        text: 'إذا كان لمجموعة من البيانات: <span class="ltr-math">Σ(f · x) = 1,500</span> ، <span class="ltr-math"><span class="overbar">x</span> = 10</span>، فإن: <span class="ltr-math">Σf = ......</span> (الإسكندرية 2026)',
+        options: [
+          { html: '<span class="ltr-math">3,000</span>', plain: "3,000", isCorrect: false },
+          { html: '<span class="ltr-math">120</span>', plain: "120", isCorrect: false },
+          { html: '<span class="ltr-math">75</span>', plain: "75", isCorrect: false },
+          { html: '<span class="ltr-math">150</span>', plain: "150", isCorrect: true }
+        ]
+      },
+      {
+        text: 'إذا كان لمجموعة من البيانات: <span class="ltr-math">Σf = 10</span> ، <span class="ltr-math">Σ(f · x) = 80</span>، فإن الوسط الحسابي لهذه البيانات يساوي .......... (قنا 2026)',
+        options: [
+          { html: '<span class="ltr-math">70</span>', plain: "70", isCorrect: false },
+          { html: '<span class="ltr-math">40</span>', plain: "40", isCorrect: false },
+          { html: '<span class="ltr-math">8</span>', plain: "8", isCorrect: true },
+          { html: '<span class="ltr-math">6</span>', plain: "6", isCorrect: false }
+        ]
+      },
+      {
+        text: 'الربيع الثالث للقيم: <span class="ltr-math">10 , 12 , 17 , 13 , 14 , 23 , 15</span> هو .......... (كفر الشيخ 2026)',
+        options: [
+          { html: '<span class="ltr-math">12</span>', plain: "12", isCorrect: false },
+          { html: '<span class="ltr-math">14</span>', plain: "14", isCorrect: false },
+          { html: '<span class="ltr-math">16</span>', plain: "16", isCorrect: false },
+          { html: '<span class="ltr-math">17</span>', plain: "17", isCorrect: true }
+        ]
+      },
+      {
+        text: 'قياس الزاوية المركزية للقطاع الدائري الذي يمثل <span class="ltr-math">25%</span> من مساحة الدائرة يساوي .......... ° (المنيا 2026)',
+        options: [
+          { html: '<span class="ltr-math">54</span>', plain: "54", isCorrect: false },
+          { html: '<span class="ltr-math">72</span>', plain: "72", isCorrect: false },
+          { html: '<span class="ltr-math">126</span>', plain: "126", isCorrect: false },
+          { html: '<span class="ltr-math">90</span>', plain: "90", isCorrect: true }
+        ]
+      }
+    ];
+
+    // =====================================================
+    // حالة اللعبة وعناصر الواجهة (DOM)
+    // =====================================================
+    const state = {
+      studentName: "",
+      currentIndex: 0,
+      score: 0,
+      correctCount: 0,
+      lives: GAME_META.maxLives,
+      totalSeconds: 0,
+      questionTimeLeft: GAME_META.questionTime,
+      mistakes: [],
+      isLocked: false,
+      isRunning: false,
+      soundEnabled: true,
+      questionInterval: null,
+      totalInterval: null,
+      currentShuffledOptions: [],
+      lastRecordUrl: ""
+    };
+
+    const confettiCanvas = document.getElementById("confetti-canvas");
+    const scoreDisplay = document.getElementById("score-display");
+    const studentNameDisplay = document.getElementById("student-name-display");
+    const livesDisplay = document.getElementById("lives-display");
+    const heartIcon = document.getElementById("heart-icon");
+    const questionCard = document.getElementById("question-card");
+    const questionCounter = document.getElementById("question-counter");
+    const questionText = document.getElementById("question-text");
+    const lilyLayer = document.getElementById("lily-layer");
+    const frogContainer = document.getElementById("frog-container");
+    const questionTimerEl = document.getElementById("question-timer");
+    const totalTimerEl = document.getElementById("total-timer");
+    const timerRing = document.getElementById("timer-ring");
+    const startScreen = document.getElementById("start-screen");
+    const endScreen = document.getElementById("end-screen");
+    const studentNameInput = document.getElementById("student-name-input");
+    const nameError = document.getElementById("name-error");
+    const startBtn = document.getElementById("start-btn");
+    const restartBtn = document.getElementById("restart-btn");
+    const newStudentBtn = document.getElementById("new-student-btn");
+    const certStudentName = document.getElementById("cert-student-name");
+    const certPercent = document.getElementById("cert-percent");
+    const certRawScore = document.getElementById("cert-raw-score");
+    const certTime = document.getElementById("cert-time");
+    const certGreeting = document.getElementById("cert-greeting");
+    const sheetStatus = document.getElementById("sheet-status");
+    const manualSyncBtn = document.getElementById("manual-sync-btn");
+    const copySyncBtn = document.getElementById("copy-sync-btn");
+    const downloadCertBtn = document.getElementById("download-cert-btn");
+    const mistakesWrapper = document.getElementById("mistakes-wrapper");
+    const toggleMistakesBtn = document.getElementById("toggle-mistakes-btn");
+    const mistakesList = document.getElementById("mistakes-list");
+    const mistakesArrow = document.getElementById("mistakes-arrow");
+    const soundBtn = document.getElementById("sound-btn");
+    const soundOnIcon = document.getElementById("sound-on-icon");
+    const soundOffIcon = document.getElementById("sound-off-icon");
+    const fullscreenBtn = document.getElementById("fullscreen-btn");
+
+    // =====================================================
+    // المؤثرات الصوتية المدمجة (Web Audio API)
+    // =====================================================
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = "sine", vol = 0.14, delay = 0) {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + duration);
+      } catch (e) {}
+    }
+
+    function playJumpSound() {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(240, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(560, ctx.currentTime + 0.16);
+        gain.gain.setValueAtTime(0.14, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.18);
+      } catch (e) {}
+    }
+
+    function playCorrectSound() {
+      playTone(523.25, 0.14, "triangle", 0.16, 0);
+      playTone(659.25, 0.14, "triangle", 0.16, 0.1);
+      playTone(783.99, 0.22, "triangle", 0.18, 0.2);
+    }
+
+    function playWrongSound() {
+      playTone(220, 0.18, "sawtooth", 0.12, 0);
+      playTone(155, 0.28, "sawtooth", 0.12, 0.14);
+    }
+
+    function playVictorySound() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, idx) => playTone(n, 0.24, "triangle", 0.16, idx * 0.13));
+    }
+
+    // =====================================================
+    // خوارزمية الخلط العشوائي وتنسيق الوقت
+    // =====================================================
+    function shuffleArray(arr) {
+      const copy = arr.map(item => ({ ...item }));
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function formatTime(totalSec) {
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function createLilySvg(size, rotDeg, isAnswer, withFlower = false) {
+      const gradId = "lilyGrad_" + Math.random().toString(36).slice(2, 8);
+      const c1 = isAnswer ? "#8be31c" : "#74cc14";
+      const c2 = isAnswer ? "#3f8704" : "#347203";
+      const flowerMarkup = withFlower ? `
+        <g transform="translate(48, 44)">
+          <ellipse cx="0" cy="-10" rx="6" ry="12" fill="#fbcfe8" stroke="#db2777" stroke-width="1.5"/>
+          <ellipse cx="10" cy="-2" rx="12" ry="6" fill="#f9a8d4" stroke="#db2777" stroke-width="1.5"/>
+          <ellipse cx="-10" cy="-2" rx="12" ry="6" fill="#f9a8d4" stroke="#db2777" stroke-width="1.5"/>
+          <ellipse cx="6" cy="8" rx="7" ry="10" fill="#fce7f3" stroke="#db2777" stroke-width="1.5" transform="rotate(-35 6 8)"/>
+          <ellipse cx="-6" cy="8" rx="7" ry="10" fill="#fce7f3" stroke="#db2777" stroke-width="1.5" transform="rotate(35 -6 8)"/>
+          <circle cx="0" cy="0" r="6" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>
+        </g>
+      ` : "";
+      return `
+        <svg viewBox="0 0 180 150" width="${size}" height="${Math.round(size * 0.83)}" style="position:absolute;inset:0;width:100%;height:100%;transform:rotate(${rotDeg}deg);pointer-events:none;overflow:visible;">
+          <defs>
+            <radialGradient id="${gradId}" cx="42%" cy="38%" r="62%">
+              <stop offset="0%" stop-color="${c1}" />
+              <stop offset="70%" stop-color="#58a809" />
+              <stop offset="100%" stop-color="${c2}" />
+            </radialGradient>
+          </defs>
+          <path d="M90,75 L164,52 A76,62 0 1,0 164,98 Z" fill="url(#${gradId})" stroke="#204a02" stroke-width="4.5" stroke-linejoin="round"/>
+          <path d="M90,75 L36,38 M90,75 L20,75 M90,75 L38,112 M90,75 L94,130 M90,75 L94,20 M90,75 L136,34 M90,75 L136,116" stroke="#b6f74f" stroke-width="2.4" stroke-linecap="round" opacity="0.5"/>
+          <ellipse cx="62" cy="46" rx="18" ry="8" fill="#ffffff" opacity="0.16" transform="rotate(-22 62 46)"/>
+          ${flowerMarkup}
+        </svg>
+      `;
+    }
+
+    // =====================================================
+    // مؤثرات الماء والشرر
+    // =====================================================
+    function spawnSplash(xPct, yPct) {
+      const ring = document.createElement("div");
+      ring.className = "splash-ring";
+      ring.style.left = xPct + "%";
+      ring.style.top = yPct + "%";
+      lilyLayer.appendChild(ring);
+      setTimeout(() => ring.remove(), 700);
+    }
+
+    function spawnSparkles(xPct, yPct) {
+      const colors = ["#fde047", "#84ff00", "#ffffff", "#38bdf8", "#f472b6"];
+      for (let i = 0; i < 12; i++) {
+        const sp = document.createElement("div");
+        sp.className = "sparkle";
+        const angle = (Math.PI * 2 * i) / 12;
+        const dist = 42 + Math.random() * 34;
+        sp.style.left = xPct + "%";
+        sp.style.top = yPct + "%";
+        sp.style.background = colors[i % colors.length];
+        sp.style.setProperty("--dx", Math.cos(angle) * dist + "px");
+        sp.style.setProperty("--dy", Math.sin(angle) * dist + "px");
+        lilyLayer.appendChild(sp);
+        setTimeout(() => sp.remove(), 750);
+      }
+    }
+
+    // =====================================================
+    // القصاصات الاحتفالية (Confetti)
+    // =====================================================
+    let confettiAnimId = null;
+    let confettiParticles = [];
+
+    function startConfetti() {
+      const ctx = confettiCanvas.getContext("2d");
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+      const colors = ["#facc15", "#22c55e", "#38bdf8", "#f43f5e", "#a855f7", "#fb923c"];
+      confettiParticles = Array.from({ length: 110 }, () => ({
+        x: Math.random() * confettiCanvas.width,
+        y: Math.random() * -confettiCanvas.height,
+        w: 7 + Math.random() * 7,
+        h: 5 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: 2.2 + Math.random() * 3.4,
+        vx: -1.5 + Math.random() * 3,
+        rot: Math.random() * 360,
+        vRot: -5 + Math.random() * 10
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        confettiParticles.forEach(p => {
+          p.y += p.vy;
+          p.x += p.vx;
+          p.rot += p.vRot;
+          if (p.y > confettiCanvas.height + 20) {
+            p.y = -20;
+            p.x = Math.random() * confettiCanvas.width;
+          }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        confettiAnimId = requestAnimationFrame(draw);
+      }
+      stopConfetti();
+      draw();
+    }
+
+    function stopConfetti() {
+      if (confettiAnimId) {
+        cancelAnimationFrame(confettiAnimId);
+        confettiAnimId = null;
+      }
+      const ctx = confettiCanvas.getContext("2d");
+      ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    }
+
+    // =====================================================
+    // المؤقتات
+    // =====================================================
+    function clearTimers() {
+      if (state.questionInterval) clearInterval(state.questionInterval);
+      if (state.totalInterval) clearInterval(state.totalInterval);
+      state.questionInterval = null;
+      state.totalInterval = null;
+    }
+
+    function updateTimerUI() {
+      questionTimerEl.textContent = state.questionTimeLeft;
+      const ratio = state.questionTimeLeft / GAME_META.questionTime;
+      const offset = RING_CIRCUMFERENCE * (1 - ratio);
+      timerRing.style.strokeDashoffset = offset;
+      timerRing.style.stroke = state.questionTimeLeft <= 10 ? "#ef4444" : "#6ba106";
+    }
+
+    function startQuestionTimer() {
+      if (state.questionInterval) clearInterval(state.questionInterval);
+      state.questionTimeLeft = GAME_META.questionTime;
+      updateTimerUI();
+      state.questionInterval = setInterval(() => {
+        if (!state.isRunning || state.isLocked) return;
+        state.questionTimeLeft--;
+        updateTimerUI();
+        if (state.questionTimeLeft <= 0) {
+          clearInterval(state.questionInterval);
+          handleTimeout();
+        }
+      }, 1000);
+    }
+
+    function startTotalTimer() {
+      if (state.totalInterval) clearInterval(state.totalInterval);
+      totalTimerEl.textContent = formatTime(state.totalSeconds);
+      state.totalInterval = setInterval(() => {
+        if (!state.isRunning) return;
+        state.totalSeconds++;
+        totalTimerEl.textContent = formatTime(state.totalSeconds);
+      }, 1000);
+    }
+
+    // =====================================================
+    // توزيع 4 أوراق لوتس بشكل متناسق على الموبايل والكمبيوتر
+    // =====================================================
+    function getPadPositions() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const isMobile = w <= 680;
+      const mobilePadSize = Math.max(96, Math.min(134, Math.floor(Math.min(w * 0.36, h * 0.19))));
+      const desktopPadSize = Math.max(138, Math.min(172, Math.floor(w * 0.165)));
+      return {
+        start: { x: 50, y: isMobile ? 80 : 80, size: isMobile ? Math.round(mobilePadSize * 0.88) : 138 },
+        answers: isMobile
+          ? [
+              { x: 26, y: 44, size: mobilePadSize },
+              { x: 74, y: 44, size: mobilePadSize },
+              { x: 26, y: 63, size: mobilePadSize },
+              { x: 74, y: 63, size: mobilePadSize }
+            ]
+          : [
+              { x: 16, y: 58, size: desktopPadSize },
+              { x: 38.5, y: 45, size: desktopPadSize + 4 },
+              { x: 61.5, y: 45, size: desktopPadSize + 4 },
+              { x: 84, y: 58, size: desktopPadSize }
+            ]
+      };
+    }
+
+    function renderRound() {
+      state.isLocked = false;
+      const q = QUESTIONS[state.currentIndex];
+      state.currentShuffledOptions = shuffleArray(q.options);
+
+      questionCard.classList.remove("hidden");
+      questionCounter.textContent = `السؤال: ${state.currentIndex + 1} / ${QUESTIONS.length}`;
+      questionText.innerHTML = q.text;
+
+      lilyLayer.innerHTML = "";
+      const pos = getPadPositions();
+
+      // أوراق تزيينية خفيفة مع زهور اللوتس في البركة
+      const decorPads = [
+        { x: 8, y: 78, size: 70, rot: 25, flower: true },
+        { x: 92, y: 77, size: 74, rot: -40, flower: true }
+      ];
+      decorPads.forEach(d => {
+        const el = document.createElement("div");
+        el.className = "lily-pad decorative float-idle";
+        el.style.left = d.x + "%";
+        el.style.top = d.y + "%";
+        el.style.width = d.size + "px";
+        el.style.height = Math.round(d.size * 0.83) + "px";
+        el.innerHTML = createLilySvg(d.size, d.rot, false, d.flower);
+        lilyLayer.appendChild(el);
+      });
+
+      // ورقة البداية التي يقف عليها الضفدع
+      const startPad = document.createElement("div");
+      startPad.id = "start-lily-pad";
+      startPad.className = "lily-pad decorative";
+      startPad.style.left = pos.start.x + "%";
+      startPad.style.top = pos.start.y + "%";
+      startPad.style.width = pos.start.size + "px";
+      startPad.style.height = Math.round(pos.start.size * 0.83) + "px";
+      startPad.innerHTML = createLilySvg(pos.start.size, -18, false, false);
+      lilyLayer.appendChild(startPad);
+
+      // إعادة الضفدع لورقة البداية
+      frogContainer.classList.remove("jumping", "falling");
+      frogContainer.style.left = pos.start.x + "%";
+      frogContainer.style.top = (pos.start.y - 2) + "%";
+
+      // أوراق الإجابات الأربع (أ، ب، جـ، د) بترتيب عشوائي
+      state.currentShuffledOptions.forEach((opt, idx) => {
+        const p = pos.answers[idx];
+        const pad = document.createElement("div");
+        pad.className = "lily-pad float-idle answer-pad";
+        pad.dataset.index = idx;
+        pad.style.left = p.x + "%";
+        pad.style.top = p.y + "%";
+        pad.style.width = p.size + "px";
+        pad.style.height = Math.round(p.size * 0.83) + "px";
+        pad.style.animationDelay = (idx * 0.35) + "s";
+
+        const isLong = opt.plain.length > 10;
+
+        pad.innerHTML = `
+          ${createLilySvg(p.size, (idx - 1.5) * 14, true, false)}
+          <div class="pad-badge">${BADGE_LABELS[idx]}</div>
+          <div class="pad-text ${isLong ? "long-opt" : ""}">${opt.html}</div>
+        `;
+
+        pad.addEventListener("click", () => handleAnswer(idx, pad, p));
+        lilyLayer.appendChild(pad);
+      });
+
+      startQuestionTimer();
+    }
+
+    function repositionCurrentPads() {
+      const pos = getPadPositions();
+      const startPad = document.getElementById("start-lily-pad");
+      if (startPad) {
+        startPad.style.left = pos.start.x + "%";
+        startPad.style.top = pos.start.y + "%";
+        startPad.style.width = pos.start.size + "px";
+        startPad.style.height = Math.round(pos.start.size * 0.83) + "px";
+      }
+      if (!state.isLocked) {
+        frogContainer.style.left = pos.start.x + "%";
+        frogContainer.style.top = (pos.start.y - 2) + "%";
+      }
+      const answerPads = lilyLayer.querySelectorAll(".answer-pad");
+      answerPads.forEach((pad, idx) => {
+        const p = pos.answers[idx];
+        if (!p) return;
+        pad.style.left = p.x + "%";
+        pad.style.top = p.y + "%";
+        pad.style.width = p.size + "px";
+        pad.style.height = Math.round(p.size * 0.83) + "px";
+      });
+    }
+
+    // =====================================================
+    // معالجة اختيار الإجابة وانتهاء وقت السؤال
+    // =====================================================
+    function handleAnswer(idx, padEl, pos) {
+      if (state.isLocked || !state.isRunning) return;
+      state.isLocked = true;
+      if (state.questionInterval) clearInterval(state.questionInterval);
+
+      const allPads = lilyLayer.querySelectorAll(".answer-pad");
+      allPads.forEach(p => p.classList.add("disabled"));
+
+      const chosen = state.currentShuffledOptions[idx];
+      const correctIdx = state.currentShuffledOptions.findIndex(o => o.isCorrect);
+      const correctOpt = state.currentShuffledOptions[correctIdx];
+      const correctPad = lilyLayer.querySelector(`.answer-pad[data-index="${correctIdx}"]`);
+
+      frogContainer.classList.remove("falling");
+      frogContainer.classList.add("jumping");
+      frogContainer.style.left = pos.x + "%";
+      frogContainer.style.top = (pos.y - 2) + "%";
+      playJumpSound();
+
+      setTimeout(() => {
+        frogContainer.classList.remove("jumping");
+        if (chosen.isCorrect) {
+          padEl.classList.add("correct-glow");
+          spawnSparkles(pos.x, pos.y);
+          playCorrectSound();
+          state.correctCount++;
+          state.score += 100;
+          scoreDisplay.textContent = String(state.score);
+
+          setTimeout(() => {
+            advanceOrFinish();
+          }, 800);
+        } else {
+          padEl.classList.add("wrong-sink");
+          frogContainer.classList.add("falling");
+          spawnSplash(pos.x, pos.y);
+          playWrongSound();
+
+          if (correctPad) {
+            correctPad.classList.add("correct-glow");
+          }
+
+          state.mistakes.push({
+            qNum: state.currentIndex + 1,
+            qText: QUESTIONS[state.currentIndex].text,
+            userAns: chosen.plain,
+            correctAns: correctOpt ? correctOpt.plain : ""
+          });
+
+          loseLifeAndContinue();
+        }
+      }, 460);
+    }
+
+    function handleTimeout() {
+      if (state.isLocked || !state.isRunning) return;
+      state.isLocked = true;
+
+      const allPads = lilyLayer.querySelectorAll(".answer-pad");
+      allPads.forEach(p => p.classList.add("disabled"));
+
+      const correctIdx = state.currentShuffledOptions.findIndex(o => o.isCorrect);
+      const correctOpt = state.currentShuffledOptions[correctIdx];
+      const correctPad = lilyLayer.querySelector(`.answer-pad[data-index="${correctIdx}"]`);
+
+      if (correctPad) {
+        correctPad.classList.add("correct-glow");
+      }
+
+      frogContainer.classList.add("falling");
+      playWrongSound();
+
+      state.mistakes.push({
+        qNum: state.currentIndex + 1,
+        qText: QUESTIONS[state.currentIndex].text,
+        userAns: "انتهى الوقت",
+        correctAns: correctOpt ? correctOpt.plain : ""
+      });
+
+      loseLifeAndContinue();
+    }
+
+    function loseLifeAndContinue() {
+      state.lives = Math.max(0, state.lives - 1);
+      livesDisplay.textContent = state.lives;
+      heartIcon.classList.remove("heart-lost");
+      void heartIcon.offsetWidth;
+      heartIcon.classList.add("heart-lost");
+
+      setTimeout(() => {
+        if (state.lives <= 0) {
+          finishGame();
+        } else {
+          advanceOrFinish();
+        }
+      }, 1300);
+    }
+
+    function advanceOrFinish() {
+      if (state.currentIndex + 1 < QUESTIONS.length) {
+        state.currentIndex++;
+        renderRound();
+      } else {
+        finishGame();
+      }
+    }
+
+    // =====================================================
+    // إنهاء اللعبة وإرسال النتيجة تلقائياً لجوجل شيت
+    // =====================================================
+    function getTeacherGreeting(pct) {
+      if (pct >= 90) {
+        return "فخور بك يا بطل! أداء رائع ومتميز واستمر في تفوقك — مستر أحمد أبوريا";
+      }
+      if (pct >= 70) {
+        return "أحسنت يا نجم! مستوى ممتاز وبانتظار الدرجة النهائية المرة القادمة — مستر أحمد أبوريا";
+      }
+      return "محاولة طيبة يا بطل! راجع الأخطاء وحاول مرة أخرى وستصل للقمة — مستر أحمد أبوريا";
+    }
+
+    function finishGame() {
+      if (!state.isRunning) return;
+      state.isRunning = false;
+      clearTimers();
+
+      const totalQ = QUESTIONS.length;
+      const pct = Math.round((state.correctCount / totalQ) * 100);
+      const formattedTime = formatTime(state.totalSeconds);
+      const greeting = getTeacherGreeting(pct);
+
+      certStudentName.textContent = state.studentName;
+      certPercent.textContent = pct + "%";
+      certRawScore.textContent = `${state.correctCount} / ${totalQ}`;
+      certTime.textContent = formattedTime;
+      certGreeting.textContent = greeting;
+
+      if (state.mistakes.length > 0) {
+        mistakesWrapper.classList.remove("hidden");
+        mistakesList.classList.add("hidden");
+        mistakesArrow.textContent = "▼";
+        mistakesList.innerHTML = state.mistakes.map(m => `
+          <div class="mistake-item">
+            <div style="font-weight:900;color:#111827;margin-bottom:4px;">س${m.qNum}: ${m.qText}</div>
+            <div style="color:#dc2626;font-weight:800;">إجابتك: <span class="ltr-math">${m.userAns}</span></div>
+            <div style="color:#15803d;font-weight:800;">الإجابة الصحيحة: <span class="ltr-math">${m.correctAns}</span></div>
+          </div>
+        `).join("");
+      } else {
+        mistakesWrapper.classList.add("hidden");
+      }
+
+      questionCard.classList.add("hidden");
+      endScreen.classList.remove("hidden");
+
+      if (pct >= 50) {
+        playVictorySound();
+        startConfetti();
+      }
+
+      sendResultToSheet({
+        studentName: state.studentName,
+        grade: GAME_META.grade,
+        gameVersion: GAME_META.gameVersion,
+        score: `${state.correctCount} / ${totalQ}`,
+        percentage: `${pct}%`,
+        timeSpent: formattedTime,
+        details: state.mistakes.length === 0
+          ? "جميع الإجابات صحيحة"
+          : "أخطاء في: " + state.mistakes.map(m => "س" + m.qNum).join("، ")
+      });
+    }
+
+    function sendResultToSheet(payload) {
+      const params = new URLSearchParams({
+        studentName: payload.studentName,
+        grade: payload.grade,
+        gameVersion: payload.gameVersion,
+        score: payload.score,
+        percentage: payload.percentage,
+        timeSpent: payload.timeSpent,
+        details: payload.details,
+        _t: String(Date.now())
+      });
+
+      const recordUrl = `${SHEET_WEB_APP_URL}?${params.toString()}`;
+      state.lastRecordUrl = recordUrl;
+      manualSyncBtn.href = recordUrl;
+
+      sheetStatus.className = "sheet-status";
+      sheetStatus.textContent = "جاري حفظ النتيجة في سجل مستر أحمد أبوريا...";
+
+      try {
+        const img = new Image();
+        img.src = recordUrl;
+      } catch (e) {}
+
+      fetch(recordUrl, { method: "GET", mode: "no-cors", keepalive: true })
+        .then(() => {
+          sheetStatus.className = "sheet-status ok";
+          sheetStatus.textContent = "✅ تم إرسال النتيجة تلقائياً لسجل مستر أحمد (ويمكنك الضغط على الزر بالأسفل للتأكيد اليدوي)";
+        })
+        .catch(() => {
+          sheetStatus.className = "sheet-status warn";
+          sheetStatus.textContent = "⚠️ اضغط على زر «تسجيل نتيجتي في الكشف» بالأسفل لحفظ نتيجتك مباشرة";
+        });
+    }
+
+    function copyRecordLink() {
+      if (!state.lastRecordUrl) return;
+      const originalText = copySyncBtn.textContent;
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = state.lastRecordUrl;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        copySyncBtn.textContent = "✅ تم النسخ! الصقه في Chrome";
+        setTimeout(() => { copySyncBtn.textContent = originalText; }, 2500);
+      } catch (e) {}
+    }
+
+    // =====================================================
+    // حفظ الشهادة كصورة PNG عبر HTML5 Canvas
+    // =====================================================
+    function downloadCertificatePNG() {
+      const canvas = document.createElement("canvas");
+      canvas.width = 1000;
+      canvas.height = 720;
+      const ctx = canvas.getContext("2d");
+
+      const bg = ctx.createLinearGradient(0, 0, 1000, 720);
+      bg.addColorStop(0, "#fffdf0");
+      bg.addColorStop(0.5, "#fef3c7");
+      bg.addColorStop(1, "#fde68a");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 1000, 720);
+
+      ctx.strokeStyle = "#b45309";
+      ctx.lineWidth = 14;
+      ctx.strokeRect(24, 24, 952, 672);
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(44, 44, 912, 632);
+
+      ctx.direction = "rtl";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#92400e";
+      ctx.font = "900 38px Tahoma, Arial, sans-serif";
+      ctx.fillText("🏆 شهادة تفوق وتميز 🏆", 500, 112);
+
+      ctx.save();
+      ctx.translate(500, 215);
+      ctx.fillStyle = "#f59e0b";
+      ctx.strokeStyle = "#92400e";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(-55, -55);
+      ctx.lineTo(55, -55);
+      ctx.quadraticCurveTo(50, 25, 0, 38);
+      ctx.quadraticCurveTo(-50, 25, -55, -55);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillRect(-14, 38, 28, 22);
+      ctx.fillStyle = "#78350f";
+      ctx.fillRect(-44, 60, 88, 16);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 34px Arial";
+      ctx.fillText("★", 0, 2);
+      ctx.restore();
+
+      ctx.fillStyle = "#78350f";
+      ctx.font = "900 50px Tahoma, Arial, sans-serif";
+      ctx.fillText(state.studentName, 500, 355);
+
+      const pct = Math.round((state.correctCount / QUESTIONS.length) * 100);
+      ctx.fillStyle = "#d97706";
+      ctx.font = "900 44px Tahoma, Arial, sans-serif";
+      ctx.fillText(`نسبة التفوق: ${pct}%   |   الدرجة: ${state.correctCount} / ${QUESTIONS.length}`, 500, 425);
+
+      ctx.fillStyle = "#92400e";
+      ctx.font = "bold 26px Tahoma, Arial, sans-serif";
+      ctx.fillText(`${GAME_META.grade} - الإصدار 1  |  الوقت: ${formatTime(state.totalSeconds)}`, 500, 478);
+
+      ctx.fillStyle = "#451a03";
+      ctx.font = "bold 25px Tahoma, Arial, sans-serif";
+      ctx.fillText(getTeacherGreeting(pct), 500, 545);
+
+      ctx.fillStyle = "#166534";
+      ctx.font = "900 28px Tahoma, Arial, sans-serif";
+      ctx.fillText(`${GAME_META.teacherName}  —  ${GAME_META.phone}`, 500, 625);
+
+      const link = document.createElement("a");
+      link.download = `شهادة_${state.studentName || "بطل"}_الاول_الاعدادي.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    // =====================================================
+    // بدء وإعادة اللعب وأحداث الأزرار
+    // =====================================================
+    function startGame(keepStudent) {
+      if (!keepStudent) {
+        const entered = studentNameInput.value.trim();
+        if (!entered) {
+          nameError.classList.remove("hidden");
+          studentNameInput.focus();
+          return;
+        }
+        nameError.classList.add("hidden");
+        state.studentName = entered;
+      }
+
+      stopConfetti();
+      clearTimers();
+
+      state.currentIndex = 0;
+      state.score = 0;
+      state.correctCount = 0;
+      state.lives = GAME_META.maxLives;
+      state.totalSeconds = 0;
+      state.mistakes = [];
+      state.isLocked = false;
+      state.isRunning = true;
+
+      studentNameDisplay.textContent = state.studentName;
+      scoreDisplay.textContent = "0";
+      livesDisplay.textContent = String(state.lives);
+
+      startScreen.classList.add("hidden");
+      endScreen.classList.add("hidden");
+
+      startTotalTimer();
+      renderRound();
+    }
+
+    startBtn.addEventListener("click", () => startGame(false));
+
+    studentNameInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") startGame(false);
+    });
+
+    studentNameInput.addEventListener("input", () => {
+      if (studentNameInput.value.trim()) nameError.classList.add("hidden");
+    });
+
+    restartBtn.addEventListener("click", () => startGame(true));
+
+    newStudentBtn.addEventListener("click", () => {
+      stopConfetti();
+      clearTimers();
+      state.isRunning = false;
+      endScreen.classList.add("hidden");
+      questionCard.classList.add("hidden");
+      studentNameInput.value = "";
+      startScreen.classList.remove("hidden");
+      studentNameInput.focus();
+    });
+
+    downloadCertBtn.addEventListener("click", downloadCertificatePNG);
+    copySyncBtn.addEventListener("click", copyRecordLink);
+
+    toggleMistakesBtn.addEventListener("click", () => {
+      const isHidden = mistakesList.classList.toggle("hidden");
+      mistakesArrow.textContent = isHidden ? "▼" : "▲";
+    });
+
+    soundBtn.addEventListener("click", () => {
+      state.soundEnabled = !state.soundEnabled;
+      soundOnIcon.classList.toggle("hidden", !state.soundEnabled);
+      soundOffIcon.classList.toggle("hidden", state.soundEnabled);
+    });
+
+    fullscreenBtn.addEventListener("click", () => {
+      try {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen();
+        } else {
+          document.exitFullscreen();
+        }
+      } catch (e) {}
+    });
+
+    window.addEventListener("resize", () => {
+      if (state.isRunning) {
+        repositionCurrentPads();
+      }
+      if (confettiAnimId) {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+    });
+  </script>
+</body>
+</html>
